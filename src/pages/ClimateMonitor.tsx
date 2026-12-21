@@ -406,8 +406,8 @@ const ClimateMonitor = () => {
               ? "Warm & humid flare risk 💧"
               : "Hot, dry air today 🌡️";
       const pushBody = isHumid
-        ? `Feels like ${fmtTempWhole(realFeelVal, unit)} with ${weatherData.humidity.toFixed(0)}% humidity. Stay near airflow and sip cool water.`
-        : `Feels like ${fmtTempWhole(realFeelVal, unit)} with dry air (${weatherData.humidity.toFixed(0)}% humidity) — heat is the main trigger. Shade and light layers help.`;
+        ? `Feels like ${fmtTempWhole(realFeelVal, unit)} with ${weatherData.humidity.toFixed(0)}% humidity. Stick to a cool place and drink plenty of water.`
+        : `Feels like ${fmtTempWhole(realFeelVal, unit)} and dry. Reschedule outdoor activities and drink cold water.`;
 
       void sendClimateAlert(
         pushTitle,
@@ -448,11 +448,11 @@ const ClimateMonitor = () => {
     : theme.guidance;
   const heroSummary = weatherData
     ? isMildDamp
-      ? `Feels like ${fmtTempWhole(realFeelC, unit)} — mild heat, though ${weatherData.humidity.toFixed(0)}% humidity can still feel damp.`
+      ? `Mild but damp (${fmtTempWhole(weatherData.temperature, unit)}, ${weatherData.humidity.toFixed(0)}%). Air feels sticky — light, loose clothes help.`
       : weatherData.temperature >= 30 && weatherData.humidity < 65
-        ? `Feels like ${fmtTempWhole(realFeelC, unit)} — warm and dry (${weatherData.humidity.toFixed(0)}% humidity). Heat is the main trigger right now.`
+        ? `Feels like ${fmtTempWhole(realFeelC, unit)} and dry. Reschedule outdoor activities and drink cold water.`
         : weatherData.humidity >= 65
-          ? `Feels like ${fmtTempWhole(realFeelC, unit)} with ${weatherData.humidity.toFixed(0)}% humidity — air feels sticky, so sweat dries slower.`
+          ? `Feels like ${fmtTempWhole(realFeelC, unit)} with ${weatherData.humidity.toFixed(0)}% humidity. Sweat dries slowly today. Stick to a cool place and drink plenty of water.`
           : `Feels like ${fmtTempWhole(realFeelC, unit)} with ${weatherData.humidity.toFixed(0)}% humidity.`
     : "";
   const isHighAlert = risk?.level === "high" || risk?.level === "extreme";

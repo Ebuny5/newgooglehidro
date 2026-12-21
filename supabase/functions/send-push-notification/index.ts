@@ -1081,8 +1081,8 @@ async function handleRequest(req: Request): Promise<Response> {
           if (risk === 'extreme') {
             title = humidity >= 65 ? 'Very hot & sticky right now 🥵' : 'Intense heat right now ☀️';
             body = humidity >= 65
-              ? `Feels like ${feelTxt} with ${humTxt} humidity, so sweat dries slowly. Rest somewhere cool or shaded when you can.`
-              : `Feels like ${feelTxt} with dry air (${humTxt} humidity) — heat is the main trigger. Shade and cool water help.`;
+              ? `Feels like ${feelTxt} with ${humTxt} humidity, so sweat dries slowly. Stick to a cool place and drink plenty of water.`
+              : `Feels like ${feelTxt} and dry. Reschedule outdoor activities and drink cold water.`;
           } else if (risk === 'high') {
             if (uv >= 7.0) {
               title = `Strong sun right now (UV ${uv.toFixed(1)}) ☀️`;
@@ -1092,7 +1092,7 @@ async function handleRequest(req: Request): Promise<Response> {
               body = `Feels like ${feelTxt} with ${humTxt} humidity. Stay near a fan or AC and take cool sips.`;
             } else {
               title = 'Hot, dry air today 🌡️';
-              body = `Feels like ${feelTxt} — humidity is low (${humTxt}), so heat is the main trigger. Light layers and shade help.`;
+              body = `Feels like ${feelTxt} and dry. Reschedule outdoor activities and drink cold water.`;
             }
           }
 

@@ -184,7 +184,7 @@ export function buildForecastAheadAlert(args: {
   if (hot && humid) {
     line = `Warm and sticky air ahead (${Math.round(args.temperature)}°C, ${Math.round(args.humidity)}% humidity). Plan cool layers and shade ☀️`;
   } else if (hot) {
-    line = `Hot, dry weather ahead (${Math.round(args.temperature)}°C). Heat will be the main trigger — stay shaded and hydrated ☀️`;
+    line = `Hot and dry weather ahead (${Math.round(args.temperature)}°C). Reschedule outdoor activities and drink cold water ☀️`;
   } else if (humid) {
     line = `Damp, humid air ahead (${Math.round(args.humidity)}% humidity). Breathable fabrics will help keep you comfortable 💧`;
   } else if (sunny) {

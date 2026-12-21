@@ -134,21 +134,24 @@ const LEVEL_META: Record<
 export function describeDrivers(temperature: number, humidity: number, uv: number): string {
   const hot = temperature >= 30;
   const humid = humidity >= 65;
-  const sun = uv >= 6 ? ` Strong sun (UV ${uv.toFixed(1)}) adds extra heat.` : '';
+  const t = Math.round(temperature);
+  const h = Math.round(humidity);
+  const uvLabel = Math.round(uv);
+  const sun = uv >= 6 ? ` Strong sun (UV ${uvLabel}) adds extra heat.` : '';
 
   if (hot && humid) {
-    return `It's hot and sticky outside (${temperature.toFixed(1)}°C, ${humidity.toFixed(0)}% humidity), so sweat takes longer to dry.${sun}`;
+    return `Hot and humid (${t}°C, ${h}%). Sweat dries slowly today. Stick to a cool place and drink plenty of water.${sun}`;
   }
   if (hot) {
-    return `It's very warm and dry today (${temperature.toFixed(1)}°C, ${humidity.toFixed(0)}% humidity). Heat is the main trigger right now — not humidity.${sun}`;
+    return `Hot and dry (${t}°C, ${h}%). Stay hydrated and reschedule outdoor activities.${sun}`;
   }
   if (temperature < 27 && humidity >= 75) {
-    return `Mild temperature (${temperature.toFixed(1)}°C), though the air feels damp (${humidity.toFixed(0)}% humidity), so skin may still feel sticky.${sun}`;
+    return `Mild but damp (${t}°C, ${h}%). Air feels sticky — light, loose clothes help.${sun}`;
   }
   if (humid) {
-    return `Humid air (${humidity.toFixed(0)}%) makes it harder for sweat to evaporate, so skin may stay damp.${sun}`;
+    return `Humid today (${h}%). Air feels sticky. A fan or a cool shower helps.${sun}`;
   }
-  return `Warm air (${temperature.toFixed(1)}°C, ${humidity.toFixed(0)}% humidity) may raise your sweat load today.${sun}`;
+  return `Warm out today (${t}°C, ${h}%). Drink cold water and stay in a well-ventilated environment.${sun}`;
 }
 
 /**
@@ -172,7 +175,7 @@ export function getClimateBannerCopy(
       return { icon: '🥵', text: 'Very hot and sticky today — try to cool down indoors when you can' };
     }
     if (hot) {
-      return { icon: '☀️', text: 'Intense dry heat today — shade, light layers, and cool water help' };
+      return { icon: '☀️', text: 'Hot, dry day ahead, stay cool and drink plenty of water.' };
     }
     return { icon: '⚠️', text: 'Very high sweat risk right now — pause in shade or AC if you can' };
   }
@@ -185,7 +188,7 @@ export function getClimateBannerCopy(
       return { icon: '💧', text: 'Warm and humid today — stay near airflow and sip cool water' };
     }
     if (hot) {
-      return { icon: '🌡️', text: `Warm and dry today (${hum.toFixed(0)}% humidity) — heat is the main trigger, so light layers help` };
+      return { icon: '☀️', text: 'Hot, dry day ahead, stay cool and drink plenty of water.' };
     }
     if (humid) {
       return { icon: '💧', text: 'Humid air today — breathable fabrics and a fan will help skin stay dry' };
