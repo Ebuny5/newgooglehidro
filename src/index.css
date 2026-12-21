@@ -1,0 +1,390 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --sensor-resting: 160 70% 28%;
+    --sensor-active: 38 85% 30%;
+    --background: 230 100% 94%;
+    --foreground: 215 25% 27%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 27%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 27%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 17% 95%;
+    --secondary-foreground: 215 25% 27%;
+
+    --muted: 210 17% 98%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 214 100% 97%;
+    --accent-foreground: 217 91% 60%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 20% 92%;
+    --input: 210 20% 92%;
+    --ring: 217 91% 60%;
+
+    --radius: 0.75rem;
+
+    /* Medical app gradients and special colors */
+    --gradient-primary: linear-gradient(135deg, hsl(217, 91%, 60%), hsl(217, 91%, 50%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(210, 17%, 98%));
+    --droplet-blue: 217 91% 60%;
+    --droplet-light: 214 100% 97%;
+    --professional-gray: 215 16% 47%;
+    --clean-white: 0 0% 100%;
+
+    /* Community colors */
+    --community-purple: 263 70% 58%;
+    --community-success: 160 84% 39%;
+    --community-success-bg: 152 81% 96%;
+    --community-question: 38 92% 50%;
+    --community-question-bg: 48 100% 96%;
+    --community-tip: 217 91% 60%;
+    --community-tip-bg: 214 100% 97%;
+
+    --sidebar-background: 0 0% 99%;
+    --sidebar-foreground: 215 25% 27%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 214 100% 97%;
+    --sidebar-accent-foreground: 215 25% 27%;
+    --sidebar-border: 210 20% 92%;
+    --sidebar-ring: 217 91% 60%;
+  }
+
+  .dark {
+    --sensor-resting: 160 65% 60%;
+    --sensor-active: 38 90% 65%;
+    --background: 215 28% 10%;
+    --foreground: 210 20% 98%;
+
+    --card: 215 28% 12%;
+    --card-foreground: 210 20% 98%;
+
+    --popover: 215 28% 12%;
+    --popover-foreground: 210 20% 98%;
+
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 28% 18%;
+    --secondary-foreground: 210 20% 98%;
+
+    --muted: 215 28% 18%;
+    --muted-foreground: 215 16% 65%;
+
+    --accent: 215 28% 18%;
+    --accent-foreground: 217 91% 60%;
+
+    --destructive: 0 74% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 28% 18%;
+    --input: 215 28% 18%;
+    --ring: 217 91% 60%;
+
+    /* Dark mode gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(217, 91%, 60%), hsl(217, 91%, 50%));
+    --gradient-subtle: linear-gradient(180deg, hsl(215, 28%, 12%), hsl(215, 28%, 10%));
+    --droplet-blue: 217 91% 60%;
+    --droplet-light: 215 28% 18%;
+    --professional-gray: 215 16% 65%;
+    --clean-white: 215 28% 12%;
+
+    /* Community colors - dark mode */
+    --community-purple: 263 70% 58%;
+    --community-success: 160 84% 45%;
+    --community-success-bg: 160 30% 20%;
+    --community-question: 38 92% 55%;
+    --community-question-bg: 38 30% 20%;
+    --community-tip: 217 91% 65%;
+    --community-tip-bg: 217 30% 20%;
+
+    --sidebar-background: 215 28% 10%;
+    --sidebar-foreground: 210 20% 98%;
+    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 215 28% 18%;
+    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-border: 215 28% 18%;
+    --sidebar-ring: 217 91% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    @apply bg-background text-foreground font-sans overflow-x-hidden max-w-[100vw] w-full;
+  }
+
+  #root {
+    @apply overflow-x-hidden max-w-[100vw] w-full;
+  }
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-left {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.safe-area-right {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@keyframes voice-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 15px rgba(59, 130, 246, 0);
+    transform: scale(1.05);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes listening-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+.voice-pulse-animation {
+  animation: voice-pulse 2s infinite ease-in-out;
+}
+
+.listening-animation {
+  animation: listening-ring 1.5s infinite;
+}
+
+@keyframes match-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+  50% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+
+.match-pulse-animation {
+  animation: match-pulse 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.brand-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.brand-title {
+  font-size: 15px;
+  line-height: 1.1;
+  font-weight: 700;
+  margin: 0;
+  padding: 4px 0 0 0;
+}
+
+.brand-subtitle-1 {
+  font-size: 10px;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+
+
+/* Container holding both buttons */
+.auth-buttons-container {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Uniform spacing between buttons */
+}
+/* Base button styles — compact, square, identical for Login and Sign Up */
+.nav-btn {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0 14px; /* Short, tight horizontal sizing */
+  border-radius: 8px; /* Square/professional, matches the card buttons */
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px; /* Guarantees identical heights */
+  min-width: 72px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 2px 6px rgba(20, 8, 40, 0.25);
+  transition: all 0.2s ease;
+}
+/* Both use the same "Continue with email" violet fill */
+.btn-signup,
+.btn-login {
+  background-color: #6D28D9; /* violet-700 — same as Continue with email */
+  color: #FFFFFF;
+}
+.btn-signup:hover,
+.btn-login:hover {
+  background-color: #5B21B6; /* violet-800 on hover */
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px);
+}
+.btn-signup:focus-visible,
+.btn-login:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+/* Marquee for Landing Page Footer Badges */
+.footer-badges-marquee {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.marquee-container {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+}
+
+.marquee-content {
+  display: flex;
+  width: max-content;
+  animation: marquee 15s linear infinite;
+}
+
+.marquee-content:hover {
+  animation-play-state: paused;
+}
+
+.marquee-set {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-right: 20px;
+  flex-shrink: 0;
+}
+
+.marquee-set a {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.marquee-set img {
+  height: 54px !important;
+  width: auto !important;
+  max-width: none !important;
+  display: block;
+  flex-shrink: 0;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-25%); /* Move exactly 1 out of 4 sets for a seamless loop */
+  }
+}
+
+@media (max-width: 640px) {
+  .marquee-content {
+    animation-duration: 25s;
+  }
+  .marquee-set {
+    gap: 16px;
+    padding-right: 16px;
+  }
+  .marquee-set img {
+    height: 42px !important;
+  }
+}
+
+/* Opaque clinical reports: section text and labels share accessible semantic tones. */
+:root {
+  --report-clinical: 157 72% 25%;
+  --report-relief: 214 76% 33%;
+  --report-lifestyle: 32 90% 27%;
+  --report-medical: 271 62% 35%;
+  --report-support: 331 64% 35%;
+}
+.dark {
+  --report-clinical: 157 62% 72%;
+  --report-relief: 211 85% 78%;
+  --report-lifestyle: 42 88% 73%;
+  --report-medical: 272 76% 83%;
+  --report-support: 331 76% 82%;
+}
+.report-clinical { --report-tone: var(--report-clinical); }
+.report-relief { --report-tone: var(--report-relief); }
+.report-lifestyle { --report-tone: var(--report-lifestyle); }
+.report-medical { --report-tone: var(--report-medical); }
+.report-support { --report-tone: var(--report-support); }
+.episode-report { letter-spacing: 0; }
+.episode-report .report-section, .episode-report .report-support {
+  background: hsl(var(--card));
+  border-left-color: hsl(var(--report-tone));
+  backdrop-filter: none;
+  filter: none;
+  opacity: 1;
+}
+.episode-report .report-label, .episode-report .report-text,
+.episode-report .report-section h3, .episode-report .report-section p {
+  color: hsl(var(--report-tone));
+  overflow-wrap: anywhere;
+  letter-spacing: 0;
+}
+.episode-report .report-section h3 { font-size: 1.25rem; line-height: 1.4; }
+.episode-report .report-section p { line-height: 1.7; }
+.episode-report .report-dot { background: hsl(var(--report-tone)); }

@@ -1,0 +1,152 @@
+name: Build Android Release AAB
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version_code_offset:
+        description: 'Added to the run number to form versionCode (must exceed the last Play upload)'
+        required: false
+        default: '2000'
+
+# ─────────────────────────────────────────────────────────────────────────────
+# REQUIRED GITHUB SECRETS (Settings → Secrets and variables → Actions → New):
+#
+#   KEYSTORE_BASE64       — your Play UPLOAD key (.jks / .keystore) as Base64
+#   KEYSTORE_PASSWORD     — the keystore password
+#   KEY_ALIAS             — the key alias inside the keystore
+#   KEY_PASSWORD          — the key password (often same as keystore password)
+#   GOOGLE_SERVICES_JSON  — full contents of google-services.json from Firebase
+#                           (needed for native push notifications)
+#
+# Without keystore secrets a DEBUG AAB is built (Play will reject it).
+# ─────────────────────────────────────────────────────────────────────────────
+
+env:
+  HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+  HAS_GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
+  VERSION_CODE_OFFSET: ${{ github.event.inputs.version_code_offset || '2000' }}
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build web (Vite)
+        run: npm run build
+
+      # Capacitor 8 requires JDK 21
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Add Capacitor Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Patch AndroidManifest.xml permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
+          fi
+
+      # In-App Updates + friendly error screen (native/android/MainActivity.java)
+      - name: Install native MainActivity and Play In-App Updates library
+        run: |
+          DEST="android/app/src/main/java/guru/sweatsmart/twa"
+          mkdir -p "$DEST"
+          find android/app/src/main/java -name MainActivity.java -delete
+          cp native/android/MainActivity.java "$DEST/MainActivity.java"
+          GRADLE="android/app/build.gradle"
+          if ! grep -q "play:app-update" "$GRADLE"; then
+            sed -i "0,/dependencies {/s//dependencies {\n    implementation 'com.google.android.play:app-update:2.1.0'/" "$GRADLE"
+          fi
+
+      # Each Play upload needs a higher versionCode
+      - name: Set versionCode / versionName
+        run: |
+          CODE=$(( ${{ github.run_number }} + VERSION_CODE_OFFSET ))
+          GRADLE="android/app/build.gradle"
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODE/" "$GRADLE"
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"11.0.$CODE\"/" "$GRADLE"
+          echo "VERSION_CODE=$CODE" >> $GITHUB_ENV
+
+      - name: Add google-services.json (native push)
+        if: env.HAS_GOOGLE_SERVICES == 'true'
+        run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/google-services.json
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Decode keystore
+        if: env.HAS_KEYSTORE == 'true'
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/hidroally-release.jks
+
+      - name: Build signed release AAB
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          cd android
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/android/app/hidroally-release.jks \
+            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
+
+      - name: Build debug AAB (no keystore secrets)
+        if: env.HAS_KEYSTORE != 'true'
+        run: |
+          cd android
+          ./gradlew bundleDebug --no-daemon
+
+      - name: Upload signed release AAB
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hidroally-release-aab-${{ env.VERSION_CODE }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+      - name: Upload debug AAB
+        if: env.HAS_KEYSTORE != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hidroally-debug-aab-${{ env.VERSION_CODE }}
+          path: android/app/build/outputs/bundle/debug/app-debug.aab
+          retention-days: 14
+
+      - name: Build summary
+        run: |
+          echo "## Android Build — versionCode $VERSION_CODE" >> $GITHUB_STEP_SUMMARY
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            echo "✅ Signed release AAB built — download from Artifacts and upload to Play Console → Closed testing." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Debug AAB only — add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD secrets." >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ "$HAS_GOOGLE_SERVICES" != "true" ]; then
+            echo "⚠️ GOOGLE_SERVICES_JSON secret missing — native push notifications will not work in this build." >> $GITHUB_STEP_SUMMARY
+          fi

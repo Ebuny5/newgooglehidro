@@ -1,0 +1,9 @@
+- Post-login routing goes only through src/utils/onboardingStatus.ts resolvePostLoginRoute; network/profile errors route to /home, never to setup — prevents returning users being forced through onboarding again.
+- Android native code lives in native/android/ and is copied into the generated Capacitor android/ project by .github/workflows/build-android.yml — android/ is not committed, so CI regenerates it each build.
+- Android CI installs dependencies with npm install --legacy-peer-deps, and package-lock.json must be refreshed after dependency changes — prevents stale npm lockfiles from blocking Android packaging when the editor installs with Bun.
+- Episode AI reports call Google Gemini directly in generate-episode-insights using server-only Google credentials; history is user-scoped and Knowledge Base retrieval must not depend on the AI Gateway, so workspace key changes cannot break this path.
+- HidroAlly chat calls the Lovable AI Gateway SDK (Responses surface) with complete-response SSE output and token-limit continuation; episode reports stay on their own Google key so chat usage cannot exhaust them.
+- Welcome delivery uses a service-only per-account ledger, signup-verification enqueueing, atomic claims and Resend idempotency; login/profile failures cannot create or duplicate welcomes.
+- The wearable hub assesses simulated EDA and HR locally without camera fusion; simulated readings remain excluded from real climate-alert severity.
+- Scheduled push acknowledges authenticated cron requests before processing them with EdgeRuntime.waitUntil; slow provider calls cannot cause pg_net's default timeout.
+- Native push devices register through the register_native_device RPC on first open, signed in or not, and sign-out only unbinds the account via unbind_native_device — closed-app climate alerts must never depend on login.

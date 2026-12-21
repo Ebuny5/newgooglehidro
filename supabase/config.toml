@@ -1,0 +1,40 @@
+project_id = "ujbcolxawpzfjkjviwqw"
+
+[functions.analyze-hyperhidrosis]
+verify_jwt = true
+
+[functions.generate-episode-insights]
+verify_jwt = true
+
+[functions.generate-sensor-reading]
+verify_jwt = true
+
+[functions.analyze-palm-image]
+verify_jwt = true
+
+[functions.get-fused-status]
+verify_jwt = true
+
+[functions.get-weather-data]
+verify_jwt = false
+
+[functions.hidro-ally-chat]
+verify_jwt = true
+
+[functions.send-push-notification]
+verify_jwt = false
+
+[functions.knowledge-base]
+verify_jwt = true
+
+[functions.specialist-radar]
+verify_jwt = false
+
+[functions.voice-transcribe]
+verify_jwt = true
+
+[functions.text-to-speech]
+verify_jwt = true
+
+[functions.send-welcome-email]
+verify_jwt = false
