@@ -16,7 +16,8 @@ import EpisodeProcessingView from "@/components/episode/EpisodeProcessingView";
 import { SeverityLevel, BodyArea, Trigger } from "@/types";
 import {
   CalendarIcon, Clock, Loader2, LayoutDashboard, History,
-  Plus, Droplets, Square, X, Info, Check, BookOpen, PenLine
+  Plus, Droplets, Square, X, Info, Check, BookOpen, PenLine,
+  BookmarkCheck, Mic
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -537,7 +538,7 @@ const AnalogWallClock = () => {
 
   return (
     <div className="flex flex-col items-center shrink-0">
-      <div className="relative w-40 h-40 sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-full p-2 bg-gradient-to-br from-slate-200 via-white to-indigo-100 shadow-[0_10px_28px_-8px_rgba(30,41,59,0.26),inset_0_1px_2px_rgba(255,255,255,0.95)] border border-slate-200/90">
+      <div className="relative w-[126px] h-[126px] sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-full p-1.5 sm:p-2 bg-gradient-to-br from-slate-200 via-white to-indigo-100 shadow-[0_10px_28px_-8px_rgba(30,41,59,0.26),inset_0_1px_2px_rgba(255,255,255,0.95)] border border-slate-200/90">
         <svg viewBox="0 0 160 160" className="w-full h-full drop-shadow-[inset_0_2px_4px_rgba(15,23,42,0.06)]">
           <defs>
             <radialGradient id="clockDialGrad" cx="50%" cy="35%" r="65%">
@@ -1183,19 +1184,19 @@ const LogEpisode = () => {
       <div className="min-h-screen bg-slate-50/70 lg:bg-transparent pb-28 lg:pb-12">
 
         <div className="w-full max-w-6xl mx-auto px-0 lg:px-6 lg:pt-2">
-          {/* ── TOP HERO HEADER (TOP ROW: BADGE + DATE/TIME; CENTERED TITLE) ─── */}
-          <div className="w-full bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white pt-4 pb-6 px-5 sm:px-7 rounded-b-[2rem] lg:rounded-3xl shadow-xl mb-5 border border-white/10">
-            <div className="flex items-start sm:items-center justify-between gap-2.5">
+          {/* ── TOP HERO HEADER (CORNER BADGE + DATE/TIME; CENTERED TITLE) ───── */}
+          <div className="w-full bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white pt-2.5 pb-6 px-2.5 sm:px-3.5 rounded-b-[2rem] lg:rounded-3xl shadow-xl mb-5 border border-white/10">
+            <div className="flex items-start justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.18em] sm:tracking-[0.2em] text-teal-300 bg-teal-500/15 px-2.5 sm:px-3 py-1 rounded-full border border-teal-400/30 shrink-0">
                 ✦ Clinical Suite
               </span>
-              <div className="flex flex-col sm:flex-row items-end sm:items-center sm:gap-2 bg-white/[0.06] border border-white/10 rounded-2xl sm:rounded-full px-3 sm:px-3.5 py-1 sm:py-1.5 text-right shrink-0">
+              <div className="flex flex-col sm:flex-row items-end sm:items-center sm:gap-2 bg-white/[0.08] border border-white/15 rounded-2xl sm:rounded-full px-3 sm:px-3.5 py-1 sm:py-1.5 text-right shrink-0">
                 <p className="text-[11px] sm:text-sm font-bold text-white whitespace-nowrap leading-tight">{format(selectedTimestampDate, "EEEE, MMM d")}</p>
                 <span className="hidden sm:inline text-white/30 text-xs">•</span>
                 <p className="text-[10px] sm:text-xs text-teal-300 font-mono font-semibold whitespace-nowrap leading-tight">{format(selectedTimestampDate, "h:mm a")}</p>
               </div>
             </div>
-            <div className="text-center mt-3 sm:mt-2.5">
+            <div className="text-center mt-3 sm:mt-2 px-3 sm:px-4">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Log Episode
               </h1>
@@ -1212,8 +1213,8 @@ const LogEpisode = () => {
               <div className="contents lg:flex lg:flex-col lg:gap-4 lg:col-span-5 lg:order-2 lg:min-w-0 lg:w-full">
 
                 {/* ── CARD: LIVE ANALOG WALL CLOCK, DATE & TIME ────────────────── */}
-                <div className="order-1 lg:order-none w-full bg-white rounded-3xl px-5 pt-4 pb-5 lg:px-6 lg:pt-4 lg:pb-5 shadow-xs border border-slate-100 lg:flex-1 lg:flex lg:flex-col">
-                  <div className="flex items-center justify-between mb-2.5 lg:mb-3">
+                <div className="order-1 lg:order-none w-full bg-white rounded-3xl px-4 pt-4 pb-5 sm:px-5 lg:px-6 lg:pt-4 lg:pb-5 shadow-xs border border-slate-100 lg:flex-1 lg:flex lg:flex-col">
+                  <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4 text-indigo-600" />
                       <h3 className="text-sm lg:text-base font-bold text-slate-800">Timestamp</h3>
@@ -1221,24 +1222,24 @@ const LogEpisode = () => {
                     <button
                       type="button"
                       onClick={syncLiveTime}
-                      className="text-[10px] lg:text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-full transition-colors"
+                      className="text-[10px] lg:text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-full transition-colors whitespace-nowrap"
                     >
                       Sync Current Time
                     </button>
                   </div>
-                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 lg:gap-6 mt-1">
+                  <div className="flex flex-row items-start gap-3 sm:gap-5 lg:gap-6 mt-1">
                     <AnalogWallClock />
-                    <div className="w-full flex-1 flex flex-col justify-center space-y-4 sm:min-h-[176px] lg:min-h-[192px]">
+                    <div className="flex-1 min-w-0 flex flex-col justify-center space-y-2.5 sm:space-y-4 min-h-[126px] sm:min-h-[176px] lg:min-h-[192px]">
                       <div>
-                        <Label className="text-[11px] font-semibold text-slate-500 mb-1.5 block">Date</Label>
+                        <Label className="text-[11px] font-semibold text-slate-500 mb-1 sm:mb-1.5 block">Date</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <button
                               type="button"
-                              className="w-full h-12 lg:h-[52px] px-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between text-xs lg:text-sm font-semibold text-slate-700 transition-colors"
+                              className="w-full h-10 sm:h-12 lg:h-[52px] px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-700 transition-colors"
                             >
                               <span className="truncate">{date ? format(date, "MMM d, yyyy") : "Date"}</span>
-                              <CalendarIcon className="h-4 w-4 text-slate-400 shrink-0 ml-1" />
+                              <CalendarIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-400 shrink-0 ml-1" />
                             </button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0 rounded-2xl shadow-2xl border-slate-200">
@@ -1248,13 +1249,13 @@ const LogEpisode = () => {
                       </div>
 
                       <div>
-                        <Label className="text-[11px] font-semibold text-slate-500 mb-1.5 block">Episode Time</Label>
-                        <div className="h-12 lg:h-[52px] px-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center">
+                        <Label className="text-[11px] font-semibold text-slate-500 mb-1 sm:mb-1.5 block">Episode Time</Label>
+                        <div className="h-10 sm:h-12 lg:h-[52px] px-2.5 sm:px-3.5 rounded-xl sm:rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center">
                           <Input
                             type="time"
                             value={time}
                             onChange={(e) => setTime(e.target.value)}
-                            className="w-full border-0 bg-transparent p-0 text-xs lg:text-sm font-semibold text-slate-700 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                            className="w-full border-0 bg-transparent p-0 text-xs sm:text-sm font-semibold text-slate-700 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
                           />
                         </div>
                       </div>
@@ -1327,28 +1328,42 @@ const LogEpisode = () => {
                   </div>
                 ) : (
                   /* ── ACTIONS BAR (IN-COLUMN WHEN DRY MODE IS ON) ─────────────── */
-                  <div className="order-9 lg:order-none w-full p-5 rounded-3xl bg-violet-100/90 border border-violet-200/70 space-y-3 lg:mt-auto">
+                  <div className="order-9 lg:order-none w-full relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950 text-white border border-teal-400/25 shadow-[0_18px_38px_-14px_rgba(15,23,42,0.5)] flex flex-col justify-center gap-3.5 lg:mt-auto">
+                    <div aria-hidden="true" className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-teal-400/20 blur-2xl" />
+                    <div className="relative text-center space-y-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-teal-300 bg-teal-500/15 border border-teal-400/30 px-2.5 py-0.5 rounded-full">
+                        ✦ Ready to Save
+                      </span>
+                      <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                        Save Your Dry Day
+                      </h3>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Log this treatment or zero-sweating day to strengthen your recovery streak.
+                      </p>
+                    </div>
                     <button
                       type="button"
                       onClick={() => handleSubmit()}
-                      disabled={isSubmitting || (!isDryDay && severity === null)}
+                      disabled={isSubmitting}
                       className={cn(
-                        "relative overflow-hidden w-full py-4 rounded-2xl bg-gradient-to-r from-violet-700 via-purple-800 to-violet-900 hover:opacity-95 text-white font-bold transition-all shadow-lg shadow-violet-300 text-sm flex items-center justify-center gap-2",
+                        "relative overflow-hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-teal-400 via-cyan-400 to-indigo-400 hover:from-teal-300 hover:to-indigo-300 text-white font-extrabold transition-all shadow-lg shadow-teal-500/25 text-sm flex items-center justify-center gap-2 active:scale-[0.99]",
                         isSubmitting && "cursor-wait animate-beam-glow"
                       )}
                     >
                       {isSubmitting ? (
                         <>
                           <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-beam-sweep" />
-                          <span className="relative">Storing Clinical Metrics...</span>
+                          <Loader2 className="h-4 w-4 animate-spin text-white" />
+                          <span className="relative">Saving Dry Day...</span>
                         </>
                       ) : (
                         <>
-                          💾 Record Episode
+                          <BookmarkCheck className="h-4 w-4 stroke-[2.5] text-white" />
+                          Record Dry Day
                         </>
                       )}
                     </button>
-                    <p className="text-center text-[11px] font-semibold text-violet-700">
+                    <p className="relative text-center text-[11px] font-medium text-teal-200/85">
                       {episodesThisWeek} total episode{episodesThisWeek !== 1 ? "s" : ""} recorded in the past 7 days
                     </p>
                   </div>
@@ -1362,7 +1377,7 @@ const LogEpisode = () => {
             <>
               {/* ── GOLDEN HEADER CARD: AFFECTED AREAS ─────────────────────────── */}
               <div className="order-4 lg:order-none w-full relative rounded-3xl px-5 pt-10 pb-5 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200/80 border border-amber-300/80 shadow-xs">
-                <span className="absolute top-2.5 left-3 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-800 bg-amber-200/75 px-2.5 py-0.5 rounded-full border border-amber-300/80">
+                <span className="absolute top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-800 bg-amber-200/75 px-2.5 py-0.5 rounded-full border border-amber-300/80">
                   ✦ Anatomical Mapping
                 </span>
                 <h2 className="text-lg font-extrabold text-amber-950 tracking-tight">Affected Areas</h2>
@@ -1666,21 +1681,19 @@ const LogEpisode = () => {
             {!isDryDay && (
               <>
                 {/* ── ROW 2: STANDALONE ETIOLOGY CORRELATION HEADER CARD ───────── */}
-                <div className="order-7 lg:order-none w-full relative rounded-3xl px-5 pt-4 pb-5 lg:px-6 lg:pt-4 lg:pb-5 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100/80 border border-violet-300/80 shadow-xs">
+                <div className="order-7 lg:order-none w-full relative rounded-3xl px-5 pt-9 pb-5 lg:px-6 lg:pt-4 lg:pb-5 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100/80 border border-violet-300/80 shadow-xs">
+                  {/* Centered upper-middle eyebrow badge pushed to top edge */}
+                  <span className="absolute top-2 left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-violet-800 bg-violet-200/70 px-3 py-0.5 rounded-full border border-violet-300/80">
+                    ✦ Etiology Correlation
+                  </span>
+
                   <div className="flex flex-col lg:flex-row lg:items-start gap-2.5">
                     {/* Upper-left title & subtitle */}
-                    <div className="text-left lg:max-w-[340px]">
+                    <div className="text-left lg:max-w-[300px] xl:max-w-[340px]">
                       <h2 className="text-lg font-extrabold text-violet-950 tracking-tight leading-tight">Suspected Triggers</h2>
                       <p className="text-xs text-violet-900/75 mt-1 leading-relaxed">
                         Select all autonomic, thermal, and locomotive contributors across the four clinical phases.
                       </p>
-                    </div>
-
-                    {/* Centered upper-middle eyebrow badge */}
-                    <div className="order-first lg:order-none flex justify-center lg:absolute lg:top-4 lg:left-1/2 lg:-translate-x-1/2 pointer-events-none">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-violet-800 bg-violet-200/70 px-3 py-1 rounded-full border border-violet-300/80 whitespace-nowrap">
-                        ✦ Etiology Correlation
-                      </span>
                     </div>
                   </div>
 
@@ -1959,37 +1972,51 @@ const LogEpisode = () => {
                     )}
                   </div>
 
-                  <div className="order-10 lg:order-none lg:col-span-5 w-full p-5 lg:p-6 rounded-3xl bg-violet-100/90 border border-violet-200/70 flex flex-col justify-center gap-3 shadow-xs">
-                    <div className="text-center space-y-1">
-                      <p className="text-xs font-bold uppercase tracking-wider text-violet-700">Ready to Save</p>
-                      <p className="text-[11px] text-violet-900/75">
+                  <div className="order-10 lg:order-none lg:col-span-5 w-full relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-teal-950 text-white border border-teal-400/25 shadow-[0_18px_38px_-14px_rgba(15,23,42,0.5)] flex flex-col justify-center gap-3.5">
+                    <div aria-hidden="true" className="pointer-events-none absolute -top-14 -right-14 w-40 h-40 rounded-full bg-teal-400/20 blur-2xl" />
+                    <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-12 w-36 h-36 rounded-full bg-indigo-500/20 blur-2xl" />
+
+                    <div className="relative text-center space-y-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-teal-300 bg-teal-500/15 border border-teal-400/30 px-2.5 py-0.5 rounded-full">
+                        ✦ Ready to Save
+                      </span>
+                      <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                        Save This Episode
+                      </h3>
+                      <p className="text-xs text-slate-300 leading-relaxed max-w-xs mx-auto">
                         Your entry updates your HDSS trend and trigger insights right away.
                       </p>
-                      <p className="text-[11px] font-medium text-indigo-700/90 pt-0.5">
-                        Or tap the bubble button below for voice logging.
-                      </p>
                     </div>
+
+                    <div className="relative flex items-center justify-center gap-1.5 text-[11px] font-medium text-teal-200/95 bg-white/[0.06] border border-white/10 rounded-full px-3 py-1.5 mx-auto">
+                      <Mic className="h-3.5 w-3.5 text-teal-300 shrink-0" />
+                      <span>Or tap the bubble button below for voice logging</span>
+                    </div>
+
                     <button
                       type="button"
                       onClick={() => handleSubmit()}
-                      disabled={isSubmitting || (!isDryDay && severity === null)}
+                      disabled={isSubmitting}
                       className={cn(
-                        "relative overflow-hidden w-full py-4 rounded-2xl bg-gradient-to-r from-violet-700 via-purple-800 to-violet-900 hover:opacity-95 text-white font-bold transition-all shadow-lg shadow-violet-300 text-sm flex items-center justify-center gap-2",
+                        "relative overflow-hidden w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-teal-400 via-cyan-400 to-indigo-400 hover:from-teal-300 hover:to-indigo-300 text-white font-extrabold transition-all shadow-lg shadow-teal-500/25 text-sm flex items-center justify-center gap-2 active:scale-[0.99]",
                         isSubmitting && "cursor-wait animate-beam-glow"
                       )}
                     >
                       {isSubmitting ? (
                         <>
                           <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-beam-sweep" />
+                          <Loader2 className="h-4 w-4 animate-spin text-white" />
                           <span className="relative">Storing Clinical Metrics...</span>
                         </>
                       ) : (
                         <>
-                          💾 Record Episode
+                          <BookmarkCheck className="h-4 w-4 stroke-[2.5] text-white" />
+                          Record Episode
                         </>
                       )}
                     </button>
-                    <p className="text-center text-[11px] font-semibold text-violet-700">
+
+                    <p className="relative text-center text-[11px] font-medium text-teal-200/85">
                       {episodesThisWeek} total episode{episodesThisWeek !== 1 ? "s" : ""} recorded in the past 7 days
                     </p>
                   </div>
@@ -1999,8 +2026,13 @@ const LogEpisode = () => {
           </div>
         </div>
 
-        {/* ── VOICE LOGGING FLOATING ASSISTANT (LOWER-RIGHT ON DESKTOP) ────────── */}
-        <div className="fixed bottom-24 right-4 lg:bottom-3 lg:right-3 z-50 flex flex-col items-end gap-3">
+        {/* ── VOICE LOGGING FLOATING ASSISTANT (LOWEST RIGHT CORNER) ───────────── */}
+        <div
+          className={cn(
+            "fixed right-3 z-50 flex flex-col items-end gap-3",
+            user ? "bottom-20 lg:bottom-3" : "bottom-3"
+          )}
+        >
           {isListening && (
             <div className="bg-slate-900/90 backdrop-blur-md border border-teal-500/40 rounded-2xl p-4 shadow-2xl mb-1 max-w-[220px] text-white">
               <div className="flex items-center gap-2 mb-1">
