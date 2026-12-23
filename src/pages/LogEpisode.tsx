@@ -16,7 +16,7 @@ import EpisodeProcessingView from "@/components/episode/EpisodeProcessingView";
 import { SeverityLevel, BodyArea, Trigger } from "@/types";
 import {
   CalendarIcon, Clock, Loader2, LayoutDashboard, History,
-  Plus, Droplets, Square, X, Info, Check
+  Plus, Droplets, Square, X, Info, Check, BookOpen, PenLine
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -330,6 +330,8 @@ const TRIGGER_GROUPS = [
     phase: "Phase 1: Environment & Situation",
     desc: "Physical surroundings and thermal changes that amplify eccrine activity",
     colorKey: "sky" as const,
+    customType: "environment",
+    placeholder: "e.g. Humid subway, A/C blast...",
     items: [
       { id: "hot_temperature", label: "Hot Temperature", type: "environment", icon: "🌡️" },
       { id: "humidity", label: "High Humidity", type: "environment", icon: "💧" },
@@ -347,6 +349,8 @@ const TRIGGER_GROUPS = [
     phase: "Phase 2: Emotional & Cognitive",
     desc: "Psychological and cognitive catalysts that activate the sympathetic fight-or-flight reflex",
     colorKey: "rose" as const,
+    customType: "emotional",
+    placeholder: "e.g. Job interview, Social worry...",
     items: [
       { id: "work_pressure", label: "Work Pressure", type: "emotional", icon: "💼" },
       { id: "fear", label: "Fear", type: "emotional", icon: "😱" },
@@ -364,6 +368,8 @@ const TRIGGER_GROUPS = [
     phase: "Phase 3: Physical, Dietary & Lifestyle",
     desc: "Locomotion, exertion, stimulants, and gustatory triggers elevating core temperature",
     colorKey: "orange" as const,
+    customType: "physical",
+    placeholder: "e.g. Cycling, Energy drink...",
     items: [
       { id: "dancing", label: "Dancing", type: "physical", icon: "💃" },
       { id: "trekking", label: "Trekking / Walking", type: "physical", icon: "🥾" },
@@ -380,6 +386,8 @@ const TRIGGER_GROUPS = [
     phase: "Phase 4: Medication, Systemic & Hormonal",
     desc: "Pharmacological and endocrine changes that alter central thermoregulation",
     colorKey: "purple" as const,
+    customType: "medication",
+    placeholder: "e.g. Antidepressant, Thyroid flare...",
     items: [
       { id: "bp_meds", label: "Blood Pressure Medication", type: "medication", icon: "💊" },
       { id: "diabetes_meds", label: "Insulin / Diabetes Medication", type: "medication", icon: "💉" },
@@ -394,43 +402,209 @@ const TRIGGER_GROUPS = [
 // ── FLO COLOR SCHEMES ────────────────────────────────────────────────────────
 const FLO_THEMES = {
   emerald: {
-    unselected: "bg-emerald-50/70 border border-emerald-200/60 text-emerald-950 hover:bg-emerald-100/60",
-    selected: "bg-emerald-100/90 border-2 border-emerald-500 text-emerald-950 shadow-xs ring-2 ring-emerald-400/25",
-    badge: "bg-emerald-500 text-white",
+    surface: "bg-emerald-100/75 border-emerald-200/90",
+    unselected: "bg-emerald-50/90 border border-emerald-300/75 text-emerald-950 hover:bg-white/90",
+    selected: "bg-emerald-200/95 border-2 border-emerald-600 text-emerald-950 shadow-xs ring-2 ring-emerald-500/25",
+    badge: "bg-emerald-600 text-white",
+    addBtn: "text-emerald-950 bg-emerald-50/90 hover:bg-white border-emerald-300/80",
+    chip: "bg-emerald-50 text-emerald-950 border-emerald-300",
+    chipDivider: "border-emerald-200/80",
+    input: "border-emerald-300 bg-white",
+    addSolid: "bg-emerald-600 hover:bg-emerald-700 text-white",
   },
   amber: {
-    unselected: "bg-amber-50/70 border border-amber-200/60 text-amber-950 hover:bg-amber-100/60",
-    selected: "bg-amber-100/90 border-2 border-amber-500 text-amber-950 shadow-xs ring-2 ring-amber-400/25",
-    badge: "bg-amber-500 text-white",
+    surface: "bg-amber-100/75 border-amber-200/90",
+    unselected: "bg-amber-50/90 border border-amber-300/75 text-amber-950 hover:bg-white/90",
+    selected: "bg-amber-200/95 border-2 border-amber-600 text-amber-950 shadow-xs ring-2 ring-amber-500/25",
+    badge: "bg-amber-600 text-white",
+    addBtn: "text-amber-950 bg-amber-50/90 hover:bg-white border-amber-300/80",
+    chip: "bg-amber-100 text-amber-900 border-amber-300",
+    chipDivider: "border-amber-200/80",
+    input: "border-amber-300 bg-white",
+    addSolid: "bg-amber-600 hover:bg-amber-700 text-white",
   },
   sky: {
-    unselected: "bg-sky-50/70 border border-sky-200/60 text-sky-950 hover:bg-sky-100/60",
-    selected: "bg-sky-100/90 border-2 border-sky-500 text-sky-950 shadow-xs ring-2 ring-sky-400/25",
-    badge: "bg-sky-500 text-white",
+    surface: "bg-sky-100/70 border-sky-200/90",
+    unselected: "bg-sky-50/90 border border-sky-300/75 text-sky-950 hover:bg-white/90",
+    selected: "bg-sky-200/95 border-2 border-sky-600 text-sky-950 shadow-xs ring-2 ring-sky-500/25",
+    badge: "bg-sky-600 text-white",
+    addBtn: "text-sky-950 bg-sky-50/90 hover:bg-white border-sky-300/80",
+    chip: "bg-white/85 text-sky-950 border-sky-300",
+    chipDivider: "border-sky-200/80",
+    input: "border-sky-300 bg-white",
+    addSolid: "bg-sky-600 hover:bg-sky-700 text-white",
   },
   rose: {
-    unselected: "bg-rose-50/70 border border-rose-200/60 text-rose-950 hover:bg-rose-100/60",
-    selected: "bg-rose-100/90 border-2 border-rose-500 text-rose-950 shadow-xs ring-2 ring-rose-400/25",
-    badge: "bg-rose-500 text-white",
+    surface: "bg-rose-100/70 border-rose-200/90",
+    unselected: "bg-rose-50/90 border border-rose-300/75 text-rose-950 hover:bg-white/90",
+    selected: "bg-rose-200/95 border-2 border-rose-600 text-rose-950 shadow-xs ring-2 ring-rose-500/25",
+    badge: "bg-rose-600 text-white",
+    addBtn: "text-rose-950 bg-rose-50/90 hover:bg-white border-rose-300/80",
+    chip: "bg-white/85 text-rose-950 border-rose-300",
+    chipDivider: "border-rose-200/80",
+    input: "border-rose-300 bg-white",
+    addSolid: "bg-rose-600 hover:bg-rose-700 text-white",
   },
   orange: {
-    unselected: "bg-orange-50/70 border border-orange-200/60 text-orange-950 hover:bg-orange-100/60",
-    selected: "bg-orange-100/90 border-2 border-orange-500 text-orange-950 shadow-xs ring-2 ring-orange-400/25",
-    badge: "bg-orange-500 text-white",
+    surface: "bg-orange-100/70 border-orange-200/90",
+    unselected: "bg-orange-50/90 border border-orange-300/75 text-orange-950 hover:bg-white/90",
+    selected: "bg-orange-200/95 border-2 border-orange-600 text-orange-950 shadow-xs ring-2 ring-orange-500/25",
+    badge: "bg-orange-600 text-white",
+    addBtn: "text-orange-950 bg-orange-50/90 hover:bg-white border-orange-300/80",
+    chip: "bg-white/85 text-orange-950 border-orange-300",
+    chipDivider: "border-orange-200/80",
+    input: "border-orange-300 bg-white",
+    addSolid: "bg-orange-600 hover:bg-orange-700 text-white",
   },
   purple: {
-    unselected: "bg-purple-50/70 border border-purple-200/60 text-purple-950 hover:bg-purple-100/60",
-    selected: "bg-purple-100/90 border-2 border-purple-500 text-purple-950 shadow-xs ring-2 ring-purple-400/25",
-    badge: "bg-purple-500 text-white",
+    surface: "bg-purple-100/70 border-purple-200/90",
+    unselected: "bg-purple-50/90 border border-purple-300/75 text-purple-950 hover:bg-white/90",
+    selected: "bg-purple-200/95 border-2 border-purple-600 text-purple-950 shadow-xs ring-2 ring-purple-500/25",
+    badge: "bg-purple-600 text-white",
+    addBtn: "text-purple-950 bg-purple-50/90 hover:bg-white border-purple-300/80",
+    chip: "bg-white/85 text-purple-950 border-purple-300",
+    chipDivider: "border-purple-200/80",
+    input: "border-purple-300 bg-white",
+    addSolid: "bg-purple-600 hover:bg-purple-700 text-white",
   },
 };
 
 const HDSS_GRADES = [
-  { grade: 1 as SeverityLevel, title: "HDSS 1 · Mild", subtitle: "Never noticeable", desc: "Sweating is never noticeable and never interferes with daily life." },
-  { grade: 2 as SeverityLevel, title: "HDSS 2 · Moderate", subtitle: "Tolerable", desc: "Tolerable, but sometimes interferes with daily activities." },
-  { grade: 3 as SeverityLevel, title: "HDSS 3 · Severe", subtitle: "Barely tolerable", desc: "Barely tolerable; frequently interferes with daily tasks." },
-  { grade: 4 as SeverityLevel, title: "HDSS 4 · Intolerable", subtitle: "Intolerable", desc: "Intolerable; constantly interferes with daily activities." }
+  {
+    grade: 1 as SeverityLevel,
+    title: "HDSS 1 · Mild",
+    subtitle: "Never noticeable",
+    desc: "Sweating is never noticeable and never interferes with daily life.",
+    unselected: "bg-emerald-50/90 border-emerald-200/90 text-emerald-950 hover:bg-emerald-100/75 hover:border-emerald-300",
+    selected: "bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-200/70 ring-2 ring-emerald-400/35",
+    subUnselected: "text-emerald-800/80",
+    subSelected: "text-emerald-50",
+    dot: "bg-emerald-500",
+  },
+  {
+    grade: 2 as SeverityLevel,
+    title: "HDSS 2 · Moderate",
+    subtitle: "Tolerable",
+    desc: "Tolerable, but sometimes interferes with daily activities.",
+    unselected: "bg-amber-50/90 border-amber-200/90 text-amber-950 hover:bg-amber-100/75 hover:border-amber-300",
+    selected: "bg-amber-500 text-white border-amber-500 shadow-md shadow-amber-200/70 ring-2 ring-amber-400/35",
+    subUnselected: "text-amber-800/80",
+    subSelected: "text-amber-50",
+    dot: "bg-amber-500",
+  },
+  {
+    grade: 3 as SeverityLevel,
+    title: "HDSS 3 · Severe",
+    subtitle: "Barely tolerable",
+    desc: "Barely tolerable; frequently interferes with daily tasks.",
+    unselected: "bg-orange-50/90 border-orange-200/90 text-orange-950 hover:bg-orange-100/75 hover:border-orange-300",
+    selected: "bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-200/70 ring-2 ring-orange-400/35",
+    subUnselected: "text-orange-800/80",
+    subSelected: "text-orange-50",
+    dot: "bg-orange-500",
+  },
+  {
+    grade: 4 as SeverityLevel,
+    title: "HDSS 4 · Intolerable",
+    subtitle: "Intolerable",
+    desc: "Intolerable; constantly interferes with daily activities.",
+    unselected: "bg-rose-50/90 border-rose-200/90 text-rose-950 hover:bg-rose-100/75 hover:border-rose-300",
+    selected: "bg-rose-600 text-white border-rose-600 shadow-md shadow-rose-200/70 ring-2 ring-rose-400/35",
+    subUnselected: "text-rose-800/80",
+    subSelected: "text-rose-50",
+    dot: "bg-rose-500",
+  },
 ];
+
+// ── LIVE ANALOG WALL CLOCK COMPONENT ─────────────────────────────────────────
+const AnalogWallClock = () => {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const seconds = now.getSeconds();
+  const minutes = now.getMinutes();
+  const hours = now.getHours() % 12;
+
+  const secDeg = seconds * 6;
+  const minDeg = minutes * 6 + seconds * 0.1;
+  const hourDeg = hours * 30 + minutes * 0.5;
+
+  const ticks = Array.from({ length: 60 }, (_, i) => i);
+
+  return (
+    <div className="flex flex-col items-center shrink-0">
+      <div className="relative w-40 h-40 sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-full p-2 bg-gradient-to-br from-slate-200 via-white to-indigo-100 shadow-[0_10px_28px_-8px_rgba(30,41,59,0.26),inset_0_1px_2px_rgba(255,255,255,0.95)] border border-slate-200/90">
+        <svg viewBox="0 0 160 160" className="w-full h-full drop-shadow-[inset_0_2px_4px_rgba(15,23,42,0.06)]">
+          <defs>
+            <radialGradient id="clockDialGrad" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#f1f5f9" />
+            </radialGradient>
+          </defs>
+          <circle cx="80" cy="80" r="76" fill="url(#clockDialGrad)" stroke="#cbd5e1" strokeWidth="1.5" />
+          <circle cx="80" cy="80" r="71" fill="none" stroke="#e2e8f0" strokeWidth="0.75" />
+
+          {/* Tick marks */}
+          {ticks.map((t) => {
+            const isHour = t % 5 === 0;
+            const angle = (t * 6 * Math.PI) / 180;
+            const rOuter = 68;
+            const rInner = isHour ? 59.5 : 63.5;
+            const x1 = 80 + rInner * Math.sin(angle);
+            const y1 = 80 - rInner * Math.cos(angle);
+            const x2 = 80 + rOuter * Math.sin(angle);
+            const y2 = 80 - rOuter * Math.cos(angle);
+            return (
+              <line
+                key={t}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke={isHour ? "#1e293b" : "#94a3b8"}
+                strokeWidth={isHour ? 2.4 : 1}
+                strokeLinecap="round"
+              />
+            );
+          })}
+
+          {/* Numerals */}
+          <text x="80" y="34" textAnchor="middle" dominantBaseline="middle" fill="#0f172a" fontSize="13.5" fontWeight="800" fontFamily="ui-sans-serif, system-ui, sans-serif">12</text>
+          <text x="128" y="81" textAnchor="middle" dominantBaseline="middle" fill="#0f172a" fontSize="13.5" fontWeight="800" fontFamily="ui-sans-serif, system-ui, sans-serif">3</text>
+          <text x="80" y="128" textAnchor="middle" dominantBaseline="middle" fill="#0f172a" fontSize="13.5" fontWeight="800" fontFamily="ui-sans-serif, system-ui, sans-serif">6</text>
+          <text x="32" y="81" textAnchor="middle" dominantBaseline="middle" fill="#0f172a" fontSize="13.5" fontWeight="800" fontFamily="ui-sans-serif, system-ui, sans-serif">9</text>
+
+          {/* Hour hand */}
+          <g transform={`rotate(${hourDeg} 80 80)`}>
+            <line x1="80" y1="86" x2="80" y2="47" stroke="#0f172a" strokeWidth="4.4" strokeLinecap="round" />
+          </g>
+
+          {/* Minute hand */}
+          <g transform={`rotate(${minDeg} 80 80)`}>
+            <line x1="80" y1="88" x2="80" y2="33" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+          </g>
+
+          {/* Second hand */}
+          <g transform={`rotate(${secDeg} 80 80)`}>
+            <line x1="80" y1="95" x2="80" y2="25" stroke="#0d9488" strokeWidth="1.7" strokeLinecap="round" />
+            <circle cx="80" cy="95" r="2.3" fill="#0d9488" />
+          </g>
+
+          {/* Center pin */}
+          <circle cx="80" cy="80" r="4.6" fill="#0f172a" />
+          <circle cx="80" cy="80" r="2.1" fill="#14b8a6" />
+        </svg>
+      </div>
+      <p className="mt-2.5 text-xs font-mono font-bold text-slate-800 bg-slate-100/90 border border-slate-200/80 px-3 py-0.5 rounded-full tabular-nums">
+        {format(now, "h:mm:ss a")}
+      </p>
+    </div>
+  );
+};
 
 // ── ANCHORED MICRO-TOOLTIP COMPONENT ─────────────────────────────────────────
 const MicroTooltip = ({
@@ -504,7 +678,7 @@ const LogEpisode = () => {
   // Form State
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [time, setTime] = useState<string>(format(new Date(), "HH:mm"));
-  const [severity, setSeverity] = useState<SeverityLevel>(3);
+  const [severity, setSeverity] = useState<SeverityLevel | null>(null);
 
   // Compute combined timestamp date & time for upper-right header synchronization
   const selectedTimestampDate = useMemo(() => {
@@ -517,6 +691,7 @@ const LogEpisode = () => {
   const [bodyAreas, setBodyAreas] = useState<string[]>([]);
   const [triggers, setTriggers] = useState<Trigger[]>([]);
   const [notes, setNotes] = useState<string>("");
+  const [isNotebookOpen, setIsNotebookOpen] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isDryDay, setIsDryDay] = useState<boolean>(false);
   const [dryDayFactors, setDryDayFactors] = useState<string[]>([]);
@@ -527,10 +702,14 @@ const LogEpisode = () => {
   const [lastSavedEpisodeId, setLastSavedEpisodeId] = useState<string | null>(null);
 
   // Custom Items State
+  const [showCustomPrimaryAreaInput, setShowCustomPrimaryAreaInput] = useState(false);
+  const [customPrimaryAreaText, setCustomPrimaryAreaText] = useState("");
+  const [customPrimaryAreas, setCustomPrimaryAreas] = useState<string[]>([]);
   const [showCustomAreaInput, setShowCustomAreaInput] = useState(false);
   const [customAreaText, setCustomAreaText] = useState("");
-  const [showCustomTriggerInput, setShowCustomTriggerInput] = useState(false);
-  const [customTriggerText, setCustomTriggerText] = useState("");
+  const [activeCustomTriggerPhase, setActiveCustomTriggerPhase] = useState<string | null>(null);
+  const [customTriggerInputs, setCustomTriggerInputs] = useState<Record<string, string>>({});
+  const [customTriggerPhaseMap, setCustomTriggerPhaseMap] = useState<Record<string, string>>({});
 
   // 10s Micro-Tooltip Lifecycle
   const [activeTooltipId, setActiveTooltipId] = useState<string | null>(null);
@@ -625,6 +804,20 @@ const LogEpisode = () => {
     );
   };
 
+  const handleAddCustomPrimaryArea = () => {
+    const trimmed = customPrimaryAreaText.trim();
+    if (trimmed) {
+      if (!bodyAreas.includes(trimmed)) {
+        setBodyAreas(prev => [...prev, trimmed]);
+      }
+      if (!customPrimaryAreas.includes(trimmed)) {
+        setCustomPrimaryAreas(prev => [...prev, trimmed]);
+      }
+      setCustomPrimaryAreaText("");
+      setShowCustomPrimaryAreaInput(false);
+    }
+  };
+
   const handleAddCustomArea = () => {
     const trimmed = customAreaText.trim();
     if (trimmed && !bodyAreas.includes(trimmed)) {
@@ -634,12 +827,15 @@ const LogEpisode = () => {
     }
   };
 
-  const handleAddCustomTrigger = () => {
-    const trimmed = customTriggerText.trim();
-    if (trimmed && !triggers.some(t => t.value === trimmed)) {
-      setTriggers(prev => [...prev, { type: "custom" as any, value: trimmed, label: trimmed } as unknown as Trigger]);
-      setCustomTriggerText("");
-      setShowCustomTriggerInput(false);
+  const handleAddCustomTriggerForPhase = (phase: string, customType: string) => {
+    const trimmed = (customTriggerInputs[phase] || "").trim();
+    if (trimmed) {
+      if (!triggers.some(t => t.value === trimmed)) {
+        setTriggers(prev => [...prev, { type: customType as any, value: trimmed, label: trimmed } as unknown as Trigger]);
+      }
+      setCustomTriggerPhaseMap(prev => ({ ...prev, [trimmed]: phase }));
+      setCustomTriggerInputs(prev => ({ ...prev, [phase]: "" }));
+      setActiveCustomTriggerPhase(null);
     }
   };
 
@@ -663,6 +859,10 @@ const LogEpisode = () => {
     }
     if (!date) {
       toast({ title: "Date required", description: "Please select a date for the episode.", variant: "destructive" });
+      return;
+    }
+    if (!isDryDay && finalSeverity === null) {
+      toast({ title: "HDSS grade required", description: "Please tap your current HDSS grade (1–4) for this episode.", variant: "destructive" });
       return;
     }
     if (!isDryDay && finalBodyAreas.length === 0) {
@@ -890,9 +1090,18 @@ const LogEpisode = () => {
       setBodyAreas(detectedAreas);
       setTriggers(detectedTriggers);
       setNotes(transcriptText);
+      if (transcriptText?.trim()) setIsNotebookOpen(true);
 
       const finalSeverity = extractedSeverity ? (extractedSeverity as SeverityLevel) : severity;
       if (extractedSeverity) setSeverity(finalSeverity);
+
+      if (!finalSeverity) {
+        toast({
+          title: "Almost done — pick your HDSS grade",
+          description: "Your areas, triggers, and notes are filled in. Tap HDSS 1–4, then Record Episode.",
+        });
+        return;
+      }
 
       await handleSubmit(
         undefined,
@@ -937,10 +1146,15 @@ const LogEpisode = () => {
                 <Button
                   onClick={() => {
                     syncLiveTime();
-                    setSeverity(3);
+                    setSeverity(null);
                     setBodyAreas([]);
+                    setCustomPrimaryAreas([]);
+                    setCustomTriggerPhaseMap({});
+                    setCustomTriggerInputs({});
+                    setActiveCustomTriggerPhase(null);
                     setTriggers([]);
                     setNotes("");
+                    setIsNotebookOpen(false);
                     setIsDryDay(false);
                     setDryDayFactors([]);
                     setShowInsights(false);
@@ -966,160 +1180,203 @@ const LogEpisode = () => {
 
   return (
     <AppLayout>
-      <div className="min-h-screen bg-slate-50/70 pb-28">
+      <div className="min-h-screen bg-slate-50/70 lg:bg-transparent pb-28 lg:pb-12">
 
-        {/* ── TOP HERO HEADER (TIGHTENED & EXECUTIVE STYLING) ─────────────────── */}
-        <div className="w-full bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white pt-2 pb-5 px-4 rounded-b-[2.2rem] shadow-xl mb-4">
-          <div className="max-w-xl mx-auto">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col items-start text-left">
-                <span className="inline-block text-[11px] font-black uppercase tracking-[0.24em] text-teal-300 bg-teal-950/70 px-2.5 py-0.5 rounded-lg border border-teal-500/30 shadow-xs">
-                  ✦ Clinical Suite
-                </span>
-                <h1 className="text-[12px] font-bold tracking-wider text-slate-300 uppercase mt-0.5 pl-0.5">
-                  Log Episode
-                </h1>
-              </div>
-              <div className="flex flex-col items-end text-right">
-                <p className="text-xs font-bold text-slate-200">{format(selectedTimestampDate, "EEEE, MMM d")}</p>
-                <p className="text-[10px] text-teal-400 font-mono font-medium">{format(selectedTimestampDate, "h:mm a")}</p>
+        <div className="w-full max-w-6xl mx-auto px-0 lg:px-6 lg:pt-2">
+          {/* ── TOP HERO HEADER (TOP ROW: BADGE + DATE/TIME; CENTERED TITLE) ─── */}
+          <div className="w-full bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white pt-4 pb-6 px-5 sm:px-7 rounded-b-[2rem] lg:rounded-3xl shadow-xl mb-5 border border-white/10">
+            <div className="flex items-start sm:items-center justify-between gap-2.5">
+              <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.18em] sm:tracking-[0.2em] text-teal-300 bg-teal-500/15 px-2.5 sm:px-3 py-1 rounded-full border border-teal-400/30 shrink-0">
+                ✦ Clinical Suite
+              </span>
+              <div className="flex flex-col sm:flex-row items-end sm:items-center sm:gap-2 bg-white/[0.06] border border-white/10 rounded-2xl sm:rounded-full px-3 sm:px-3.5 py-1 sm:py-1.5 text-right shrink-0">
+                <p className="text-[11px] sm:text-sm font-bold text-white whitespace-nowrap leading-tight">{format(selectedTimestampDate, "EEEE, MMM d")}</p>
+                <span className="hidden sm:inline text-white/30 text-xs">•</span>
+                <p className="text-[10px] sm:text-xs text-teal-300 font-mono font-semibold whitespace-nowrap leading-tight">{format(selectedTimestampDate, "h:mm a")}</p>
               </div>
             </div>
-            <p className="text-[11px] text-slate-300/80 mt-2 max-w-sm leading-snug">
-              Standardized HDSS & anatomical tracking. Every entry dynamically refines your clinical care algorithms.
-            </p>
+            <div className="text-center mt-3 sm:mt-2.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Log Episode
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-300/85 mt-1 max-w-2xl mx-auto leading-relaxed">
+                Standardized HDSS &amp; anatomical tracking. Every entry dynamically refines your clinical care algorithms.
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="max-w-xl mx-auto px-4 space-y-4">
+          <div className="w-full px-4 lg:px-0 flex flex-col gap-4 lg:gap-6">
+            {/* ── ROW 1: AFFECTED AREAS (LEFT) & CORE CONTROLS (RIGHT) ─────────── */}
+            <div className="contents lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch">
+              {/* ── RIGHT COLUMN ON DESKTOP (TIMESTAMP, DRY MODE, HDSS) ────────── */}
+              <div className="contents lg:flex lg:flex-col lg:gap-4 lg:col-span-5 lg:order-2 lg:min-w-0 lg:w-full">
 
-          {/* ── CARD: COMPACT DATE & SYNCHRONIZED TIME ────────────────────────── */}
-          <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-slate-100">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-indigo-600" />
-                <h3 className="text-sm font-bold text-slate-800">Timestamp</h3>
-              </div>
-              <button
-                type="button"
-                onClick={syncLiveTime}
-                className="text-[10px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-full transition-colors"
-              >
-                Sync Current Time
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-[11px] font-semibold text-slate-500 mb-1 block">Date</Label>
-                <Popover>
-                  <PopoverTrigger asChild>
+                {/* ── CARD: LIVE ANALOG WALL CLOCK, DATE & TIME ────────────────── */}
+                <div className="order-1 lg:order-none w-full bg-white rounded-3xl px-5 pt-4 pb-5 lg:px-6 lg:pt-4 lg:pb-5 shadow-xs border border-slate-100 lg:flex-1 lg:flex lg:flex-col">
+                  <div className="flex items-center justify-between mb-2.5 lg:mb-3">
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-indigo-600" />
+                      <h3 className="text-sm lg:text-base font-bold text-slate-800">Timestamp</h3>
+                    </div>
                     <button
                       type="button"
-                      className="w-full h-11 px-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 transition-colors"
+                      onClick={syncLiveTime}
+                      className="text-[10px] lg:text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-full transition-colors"
                     >
-                      <span className="truncate">{date ? format(date, "MMM d, yyyy") : "Date"}</span>
-                      <CalendarIcon className="h-3.5 w-3.5 text-slate-400 shrink-0 ml-1" />
+                      Sync Current Time
                     </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 rounded-2xl shadow-2xl border-slate-200">
-                    <Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d > new Date()} />
-                  </PopoverContent>
-                </Popover>
-              </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 lg:gap-6 mt-1">
+                    <AnalogWallClock />
+                    <div className="w-full flex-1 flex flex-col justify-center space-y-4 sm:min-h-[176px] lg:min-h-[192px]">
+                      <div>
+                        <Label className="text-[11px] font-semibold text-slate-500 mb-1.5 block">Date</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              className="w-full h-12 lg:h-[52px] px-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between text-xs lg:text-sm font-semibold text-slate-700 transition-colors"
+                            >
+                              <span className="truncate">{date ? format(date, "MMM d, yyyy") : "Date"}</span>
+                              <CalendarIcon className="h-4 w-4 text-slate-400 shrink-0 ml-1" />
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 rounded-2xl shadow-2xl border-slate-200">
+                            <Calendar mode="single" selected={date} onSelect={setDate} disabled={(d) => d > new Date()} />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
 
-              <div>
-                <Label className="text-[11px] font-semibold text-slate-500 mb-1 block">Time</Label>
-                <div className="h-11 px-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between">
-                  <Input
-                    type="time"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    className="border-0 bg-transparent p-0 text-xs font-semibold text-slate-700 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
-                  />
-                  <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                      <div>
+                        <Label className="text-[11px] font-semibold text-slate-500 mb-1.5 block">Episode Time</Label>
+                        <div className="h-12 lg:h-[52px] px-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center">
+                          <Input
+                            type="time"
+                            value={time}
+                            onChange={(e) => setTime(e.target.value)}
+                            className="w-full border-0 bg-transparent p-0 text-xs lg:text-sm font-semibold text-slate-700 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
 
-          {/* ── CARD: DRY MODE TOGGLE ─────────────────────────────────────────── */}
-          <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600 font-bold">
-                ✨
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-slate-800">Dry Mode / Treatment Active</h4>
-                <p className="text-xs text-slate-400">Zero active sweating or therapy maintenance day</p>
-              </div>
-            </div>
-            <Switch
-              checked={isDryDay}
-              onCheckedChange={setIsDryDay}
-              className="data-[state=checked]:bg-teal-500"
-            />
-          </div>
+                {/* ── CARD: DRY MODE TOGGLE ────────────────────────────────────── */}
+                <div className="order-2 lg:order-none w-full bg-white rounded-3xl p-5 lg:p-6 shadow-xs border border-slate-100 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600 text-lg font-bold shrink-0">
+                      ✨
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm lg:text-base font-bold text-slate-800">Dry Mode / Treatment Active</h4>
+                      <p className="text-xs text-slate-400 mt-0.5">Zero active sweating or therapy maintenance day</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={isDryDay}
+                    onCheckedChange={setIsDryDay}
+                    className="data-[state=checked]:bg-teal-500 shrink-0"
+                  />
+                </div>
 
+                {!isDryDay ? (
+                  /* ── CARD 1: EPISODE SEVERITY (HDSS 1-4, NO DEFAULT) ────────── */
+                  <div className="order-3 lg:order-none w-full bg-white rounded-3xl p-5 lg:p-6 shadow-xs border border-slate-100 lg:flex-[1.6] lg:flex lg:flex-col lg:justify-between">
+                    <div className="mb-3 lg:mb-4">
+                      <span className="text-indigo-600 font-bold text-xs uppercase tracking-wider block">Validated Scale</span>
+                      <h3 className="text-sm lg:text-base font-bold text-slate-800">Hyperhidrosis Disease Severity (HDSS)</h3>
+                      <p className="text-[11px] text-slate-400 mt-0.5">Tap the grade that matches your episode right now</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 lg:gap-3 lg:flex-1">
+                      {HDSS_GRADES.map(item => {
+                        const isSelected = severity === item.grade;
+                        return (
+                          <button
+                            key={item.grade}
+                            type="button"
+                            onClick={() => setSeverity(item.grade)}
+                            className={cn(
+                              "p-3 lg:p-4 rounded-2xl text-left border transition-all active:scale-[0.98] relative overflow-hidden flex flex-col justify-center",
+                              isSelected ? item.selected : item.unselected
+                            )}
+                          >
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <span className="inline-flex items-center gap-1.5 text-xs lg:text-sm font-bold">
+                                {!isSelected && <span className={cn("w-2 h-2 rounded-full shrink-0", item.dot)} />}
+                                {item.title}
+                              </span>
+                            </div>
+                            <p className={cn("text-[11px] lg:text-xs line-clamp-2", isSelected ? item.subSelected : item.subUnselected)}>
+                              {item.subtitle}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-3 lg:mt-4 p-3 lg:p-3.5 bg-slate-50 rounded-2xl border border-slate-100 text-[11px] lg:text-xs text-slate-600 flex items-start gap-2">
+                      <Info className="h-3.5 w-3.5 lg:h-4 lg:w-4 text-slate-400 mt-0.5 shrink-0" />
+                      <span>
+                        {severity
+                          ? HDSS_GRADES.find(g => g.grade === severity)?.desc
+                          : "No grade selected yet — tap HDSS 1, 2, 3, or 4 above."}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  /* ── ACTIONS BAR (IN-COLUMN WHEN DRY MODE IS ON) ─────────────── */
+                  <div className="order-9 lg:order-none w-full p-5 rounded-3xl bg-violet-100/90 border border-violet-200/70 space-y-3 lg:mt-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleSubmit()}
+                      disabled={isSubmitting || (!isDryDay && severity === null)}
+                      className={cn(
+                        "relative overflow-hidden w-full py-4 rounded-2xl bg-gradient-to-r from-violet-700 via-purple-800 to-violet-900 hover:opacity-95 text-white font-bold transition-all shadow-lg shadow-violet-300 text-sm flex items-center justify-center gap-2",
+                        isSubmitting && "cursor-wait animate-beam-glow"
+                      )}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-beam-sweep" />
+                          <span className="relative">Storing Clinical Metrics...</span>
+                        </>
+                      ) : (
+                        <>
+                          💾 Record Episode
+                        </>
+                      )}
+                    </button>
+                    <p className="text-center text-[11px] font-semibold text-violet-700">
+                      {episodesThisWeek} total episode{episodesThisWeek !== 1 ? "s" : ""} recorded in the past 7 days
+                    </p>
+                  </div>
+                )}
+
+              </div>
+
+              {/* ── LEFT COLUMN ON DESKTOP (AFFECTED AREAS OR DRY DAY CARD) ────── */}
+              <div className="contents lg:flex lg:flex-col lg:gap-4 lg:col-span-7 lg:order-1 lg:min-w-0 lg:w-full">
           {!isDryDay ? (
             <>
-              {/* ── CARD 1: EPISODE SEVERITY (HDSS 1-4) ────────────────────────── */}
-              <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-slate-100">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <span className="text-indigo-600 font-bold text-xs uppercase tracking-wider block">Validated Scale</span>
-                    <h3 className="text-sm font-bold text-slate-800">Hyperhidrosis Disease Severity (HDSS)</h3>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200/60 text-indigo-700 text-xs font-bold">
-                    Grade {severity}/4
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  {HDSS_GRADES.map(item => {
-                    const isSelected = severity === item.grade;
-                    return (
-                      <button
-                        key={item.grade}
-                        type="button"
-                        onClick={() => setSeverity(item.grade)}
-                        className={cn(
-                          "p-3 rounded-2xl text-left border transition-all relative overflow-hidden",
-                          isSelected
-                            ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-100"
-                            : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
-                        )}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className={cn("text-xs font-bold", isSelected ? "text-white" : "text-slate-900")}>
-                            {item.title}
-                          </span>
-                          {isSelected && <Check className="h-3.5 w-3.5 text-white" />}
-                        </div>
-                        <p className={cn("text-[11px] line-clamp-1", isSelected ? "text-indigo-100" : "text-slate-500")}>
-                          {item.subtitle}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-3 p-3 bg-slate-50 rounded-2xl border border-slate-100 text-[11px] text-slate-600 flex items-start gap-2">
-                  <Info className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
-                  <span>{HDSS_GRADES.find(g => g.grade === severity)?.desc}</span>
-                </div>
-              </div>
-
-              <div className="w-full px-1 pt-2">
-                <h2 className="text-base font-bold text-slate-900">Affected Areas</h2>
-                <p className="text-xs text-slate-500">Tap every area that sweated. Primary = classic focal zones, Secondary = truncal and whole-body zones.</p>
+              {/* ── GOLDEN HEADER CARD: AFFECTED AREAS ─────────────────────────── */}
+              <div className="order-4 lg:order-none w-full relative rounded-3xl px-5 pt-10 pb-5 bg-gradient-to-br from-amber-100 via-yellow-50 to-amber-200/80 border border-amber-300/80 shadow-xs">
+                <span className="absolute top-2.5 left-3 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-800 bg-amber-200/75 px-2.5 py-0.5 rounded-full border border-amber-300/80">
+                  ✦ Anatomical Mapping
+                </span>
+                <h2 className="text-lg font-extrabold text-amber-950 tracking-tight">Affected Areas</h2>
+                <p className="text-xs text-amber-900/80 mt-0.5 leading-relaxed">
+                  Tap every area that sweated. Primary = classic focal zones, Secondary = truncal and whole-body zones.
+                </p>
               </div>
 
               {/* ── CARD 2: PRIMARY FOCAL ZONES (FLO EMERALD THEME) ────────────── */}
-              <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-slate-100">
+              <div className="order-5 lg:order-none w-full bg-emerald-100/75 rounded-3xl p-5 shadow-xs border border-emerald-200/90">
                 <div className="mb-3">
-                  <span className="text-emerald-700 font-bold text-xs uppercase tracking-wider block">Primary Focal</span>
-                  <h3 className="text-sm font-bold text-slate-800">Classic Focal Zones</h3>
-                  <p className="text-xs text-slate-400">Bilateral, symmetrical eccrine distribution</p>
+                  <span className="text-emerald-800 font-bold text-xs uppercase tracking-wider block">Primary Focal</span>
+                  <h3 className="text-sm font-bold text-emerald-950">Classic Focal Zones</h3>
+                  <p className="text-xs text-emerald-800/75">Bilateral, symmetrical eccrine distribution</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -1166,14 +1423,77 @@ const LogEpisode = () => {
                     );
                   })}
                 </div>
+
+                {/* Custom Primary Area Badges */}
+                {bodyAreas.filter(a => customPrimaryAreas.includes(a) && !PRIMARY_ZONES.some(p => p.id === a)).length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2 pt-3 border-t border-emerald-200/80">
+                    {bodyAreas
+                      .filter(a => customPrimaryAreas.includes(a) && !PRIMARY_ZONES.some(p => p.id === a))
+                      .map(customArea => (
+                        <span
+                          key={customArea}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-950 border border-emerald-300"
+                        >
+                          📍 {customArea}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toggleArea(customArea);
+                              setCustomPrimaryAreas(prev => prev.filter(a => a !== customArea));
+                            }}
+                            className="hover:text-emerald-950"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                  </div>
+                )}
+
+                <div className="mt-3 pt-1">
+                  {!showCustomPrimaryAreaInput ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomPrimaryAreaInput(true)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold text-emerald-950 bg-emerald-50/90 hover:bg-white transition-colors border border-emerald-300/80"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add custom area
+                    </button>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input
+                        value={customPrimaryAreaText}
+                        onChange={(e) => setCustomPrimaryAreaText(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddCustomPrimaryArea())}
+                        placeholder="e.g. Forehead, Wrists..."
+                        className="h-9 text-xs rounded-xl border-emerald-300 bg-white w-48"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCustomPrimaryArea}
+                        className="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                      >
+                        Add
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setShowCustomPrimaryAreaInput(false); setCustomPrimaryAreaText(""); }}
+                        className="text-xs text-slate-500 hover:text-slate-700"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* ── CARD 3: SECONDARY & TRUNCAL ZONES (HEAD & NECK SPLIT) ───────── */}
-              <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-slate-100">
+              <div className="order-6 lg:order-none w-full bg-amber-100/75 rounded-3xl p-5 shadow-xs border border-amber-200/90">
                 <div className="mb-3">
-                  <span className="text-amber-700 font-bold text-xs uppercase tracking-wider block">Secondary & Truncal</span>
-                  <h3 className="text-sm font-bold text-slate-800">Truncal & Generalized Zones</h3>
-                  <p className="text-xs text-slate-400">Systemic, endocrine, or compensatory sweating</p>
+                  <span className="text-amber-800 font-bold text-xs uppercase tracking-wider block">Secondary & Truncal</span>
+                  <h3 className="text-sm font-bold text-amber-950">Truncal & Generalized Zones</h3>
+                  <p className="text-xs text-amber-900/75">Systemic, endocrine, or compensatory sweating</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -1222,10 +1542,10 @@ const LogEpisode = () => {
                 </div>
 
                 {/* Custom Area Badges */}
-                {bodyAreas.filter(a => !PRIMARY_ZONES.some(p => p.id === a) && !TRUNCAL_ZONES.some(t => t.id === a)).length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+                {bodyAreas.filter(a => !PRIMARY_ZONES.some(p => p.id === a) && !TRUNCAL_ZONES.some(t => t.id === a) && !customPrimaryAreas.includes(a)).length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2 pt-3 border-t border-amber-200/80">
                     {bodyAreas
-                      .filter(a => !PRIMARY_ZONES.some(p => p.id === a) && !TRUNCAL_ZONES.some(t => t.id === a))
+                      .filter(a => !PRIMARY_ZONES.some(p => p.id === a) && !TRUNCAL_ZONES.some(t => t.id === a) && !customPrimaryAreas.includes(a))
                       .map(customArea => (
                         <span
                           key={customArea}
@@ -1249,7 +1569,7 @@ const LogEpisode = () => {
                     <button
                       type="button"
                       onClick={() => setShowCustomAreaInput(true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 transition-colors border border-amber-200"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-white transition-colors border border-amber-300/80"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add custom area
                     </button>
@@ -1282,146 +1602,10 @@ const LogEpisode = () => {
                 </div>
               </div>
 
-              {/* ── CARD 4: ALL 4 CLINICAL TRIGGER PHASES (TREKKING INCLUDED) ─────── */}
-              <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-slate-100 space-y-6">
-                <div>
-                  <span className="text-violet-600 font-bold text-xs uppercase tracking-wider block">Etiology Correlation</span>
-                  <h3 className="text-sm font-bold text-slate-800">Suspected Triggers</h3>
-                  <p className="text-xs text-slate-400">Select all autonomic, thermal, and locomotive contributors</p>
-                </div>
-
-                {TRIGGER_GROUPS.map((group, gIdx) => {
-                  const theme = FLO_THEMES[group.colorKey];
-                  return (
-                    <div key={group.phase} className={cn("pt-4", gIdx !== 0 && "border-t border-slate-100")}>
-                      <div className="mb-2.5">
-                        <h4 className="text-xs font-bold text-slate-800">{group.phase}</h4>
-                        <p className="text-[11px] text-slate-400">{group.desc}</p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        {group.items.map((item, idx) => {
-                          const isSelected = triggers.some(t => t.value === item.id);
-                          const isLeftCol = idx % 2 === 0;
-                          const align = isLeftCol ? "left" : "right";
-                          const info = CLINICAL_KNOWLEDGE[item.id];
-
-                          return (
-                            <div key={item.id} className="relative">
-                              {activeTooltipId === item.id && info && (
-                                <MicroTooltip
-                                  icon={info.icon}
-                                  title={info.title}
-                                  mechanism={info.mechanism}
-                                  align={align}
-                                  onDismiss={() => setActiveTooltipId(null)}
-                                />
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  toggleTrigger(item);
-                                  triggerTooltip(item.id);
-                                }}
-                                className={cn(
-                                  "w-full min-h-[48px] py-2.5 px-3 rounded-2xl flex items-center justify-between gap-2 transition-all active:scale-95 text-left",
-                                  isSelected ? theme.selected : theme.unselected
-                                )}
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span className="text-base shrink-0">{item.icon}</span>
-                                  <span className="text-[11px] font-semibold leading-tight truncate">{item.label}</span>
-                                </div>
-                                {isSelected && (
-                                  <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${theme.badge}`}>
-                                    <Check className="h-2.5 w-2.5 stroke-[3]" />
-                                  </span>
-                                )}
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {/* Custom Trigger Badges */}
-                {triggers.filter(t => !TRIGGER_GROUPS.some(g => g.items.some(i => i.id === t.value))).length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2 pt-3 border-t border-slate-100">
-                    {triggers
-                      .filter(t => !TRIGGER_GROUPS.some(g => g.items.some(i => i.id === t.value)))
-                      .map(customTrig => (
-                        <span
-                          key={customTrig.value}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-900 border border-violet-300"
-                        >
-                          ⚡ {customTrig.label}
-                          <button
-                            type="button"
-                            onClick={() => toggleTrigger({ id: customTrig.value, label: customTrig.label, type: "custom" })}
-                            className="hover:text-violet-950"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </span>
-                      ))}
-                  </div>
-                )}
-
-                <div className="pt-2">
-                  {!showCustomTriggerInput ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowCustomTriggerInput(true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold text-violet-900 bg-violet-50 hover:bg-violet-100 transition-colors border border-violet-200"
-                    >
-                      <Plus className="h-3.5 w-3.5" /> Add custom trigger
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <Input
-                        value={customTriggerText}
-                        onChange={(e) => setCustomTriggerText(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddCustomTrigger())}
-                        placeholder="e.g. Public speech, Heated commute..."
-                        className="h-9 text-xs rounded-xl border-violet-300 w-48"
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        onClick={handleAddCustomTrigger}
-                        className="h-9 px-3 rounded-xl bg-violet-600 text-white text-xs font-semibold"
-                      >
-                        Add
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setShowCustomTriggerInput(false); setCustomTriggerText(""); }}
-                        className="text-xs text-slate-400 hover:text-slate-600"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* ── CARD 5: CLINICAL NOTES ────────────────────────────────────── */}
-              <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-slate-100">
-                <h3 className="text-sm font-bold text-slate-800 mb-1">Qualitative Clinical Context</h3>
-                <p className="text-xs text-slate-400 mb-3">Optional patient notes regarding situational context, interventions, or onset speed</p>
-                <Textarea
-                  placeholder="Record immediate symptoms, skin response, or emotional state during onset..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="rounded-2xl border-slate-200 text-xs min-h-[90px] resize-none focus:border-indigo-400"
-                />
-              </div>
             </>
           ) : (
             /* ── SPECIALIZED DRY DAY RECOVERY CARD ── */
-            <div className="w-full bg-white rounded-3xl p-5 shadow-xs border border-teal-100 space-y-4 animate-in fade-in duration-200">
+            <div className="order-3 lg:order-none w-full bg-white rounded-3xl p-5 lg:p-6 shadow-xs border border-teal-100 space-y-4 animate-in fade-in duration-200 lg:h-full lg:flex lg:flex-col lg:justify-between">
               <div>
                 <span className="text-teal-600 font-bold text-xs uppercase tracking-wider block">
                   Therapeutic Success Tracking
@@ -1473,42 +1657,352 @@ const LogEpisode = () => {
                   onChange={(e) => setNotes(e.target.value)}
                   className="rounded-2xl border-slate-200 text-xs min-h-[95px] resize-none focus:border-teal-400"
                 />
+                </div>
+              </div>
+              )}
               </div>
             </div>
-          )}
 
-          {/* ── ACTIONS BAR ─────────────────────────────────────────────────── */}
-          <div className="mt-2 mb-6 p-4 rounded-3xl bg-violet-100 space-y-3">
-            <button
-              type="button"
-              onClick={() => handleSubmit()}
-              disabled={isSubmitting || (!isDryDay && severity === null)}
-              className={cn(
-                "relative overflow-hidden w-full py-4 rounded-2xl bg-gradient-to-r from-violet-700 via-purple-800 to-violet-900 hover:opacity-95 text-white font-bold transition-all shadow-lg shadow-violet-300 text-sm flex items-center justify-center gap-2",
-                isSubmitting && "cursor-wait animate-beam-glow"
-              )}
-            >
-              {isSubmitting ? (
-                <>
-                  <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-beam-sweep" />
-                  <span className="relative">Storing Clinical Metrics...</span>
-                </>
-              ) : (
-                <>
-                  💾 Record Episode
-                </>
-              )}
-            </button>
-            <p className="text-center text-[11px] font-semibold text-violet-700">
-              {episodesThisWeek} total episode{episodesThisWeek !== 1 ? "s" : ""} recorded in the past 7 days
-            </p>
+            {!isDryDay && (
+              <>
+                {/* ── ROW 2: STANDALONE ETIOLOGY CORRELATION HEADER CARD ───────── */}
+                <div className="order-7 lg:order-none w-full relative rounded-3xl px-5 pt-4 pb-5 lg:px-6 lg:pt-4 lg:pb-5 bg-gradient-to-br from-violet-100 via-purple-50 to-fuchsia-100/80 border border-violet-300/80 shadow-xs">
+                  <div className="flex flex-col lg:flex-row lg:items-start gap-2.5">
+                    {/* Upper-left title & subtitle */}
+                    <div className="text-left lg:max-w-[340px]">
+                      <h2 className="text-lg font-extrabold text-violet-950 tracking-tight leading-tight">Suspected Triggers</h2>
+                      <p className="text-xs text-violet-900/75 mt-1 leading-relaxed">
+                        Select all autonomic, thermal, and locomotive contributors across the four clinical phases.
+                      </p>
+                    </div>
+
+                    {/* Centered upper-middle eyebrow badge */}
+                    <div className="order-first lg:order-none flex justify-center lg:absolute lg:top-4 lg:left-1/2 lg:-translate-x-1/2 pointer-events-none">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-violet-800 bg-violet-200/70 px-3 py-1 rounded-full border border-violet-300/80 whitespace-nowrap">
+                        ✦ Etiology Correlation
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Unassigned custom triggers (e.g. from voice logging) */}
+                  {triggers.filter(t => !TRIGGER_GROUPS.some(g => g.items.some(i => i.id === t.value)) && !customTriggerPhaseMap[t.value]).length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-violet-200/80">
+                      {triggers
+                        .filter(t => !TRIGGER_GROUPS.some(g => g.items.some(i => i.id === t.value)) && !customTriggerPhaseMap[t.value])
+                        .map(customTrig => (
+                          <span
+                            key={customTrig.value}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/80 text-violet-900 border border-violet-300"
+                          >
+                            ⚡ {customTrig.label}
+                            <button
+                              type="button"
+                              onClick={() => toggleTrigger({ id: customTrig.value, label: customTrig.label, type: "custom" })}
+                              className="hover:text-violet-950"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </span>
+                        ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* ── ROW 3 & 4: INDEPENDENT 2×2 TRIGGER PHASE CARDS ──────────── */}
+                <div className="contents lg:grid lg:grid-cols-2 lg:gap-5 lg:items-stretch">
+                  {TRIGGER_GROUPS.map((group) => {
+                    const theme = FLO_THEMES[group.colorKey];
+                    const phaseCustomTriggers = triggers.filter(
+                      t => !group.items.some(i => i.id === t.value) && customTriggerPhaseMap[t.value] === group.phase
+                    );
+                    const isAddingHere = activeCustomTriggerPhase === group.phase;
+                    const inputVal = customTriggerInputs[group.phase] || "";
+
+                    return (
+                      <div
+                        key={group.phase}
+                        className={cn(
+                          "order-8 lg:order-none w-full rounded-3xl p-5 border shadow-xs flex flex-col",
+                          theme.surface
+                        )}
+                      >
+                        <div className="mb-3">
+                          <h4 className="text-sm font-bold text-slate-900">{group.phase}</h4>
+                          <p className="text-[11px] text-slate-700/80 mt-0.5">{group.desc}</p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          {group.items.map((item, idx) => {
+                            const isSelected = triggers.some(t => t.value === item.id);
+                            const isLeftCol = idx % 2 === 0;
+                            const align = isLeftCol ? "left" : "right";
+                            const info = CLINICAL_KNOWLEDGE[item.id];
+
+                            return (
+                              <div key={item.id} className="relative">
+                                {activeTooltipId === item.id && info && (
+                                  <MicroTooltip
+                                    icon={info.icon}
+                                    title={info.title}
+                                    mechanism={info.mechanism}
+                                    align={align}
+                                    onDismiss={() => setActiveTooltipId(null)}
+                                  />
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    toggleTrigger(item);
+                                    triggerTooltip(item.id);
+                                  }}
+                                  className={cn(
+                                    "w-full min-h-[48px] py-2.5 px-3 rounded-2xl flex items-center justify-between gap-2 transition-all active:scale-95 text-left",
+                                    isSelected ? theme.selected : theme.unselected
+                                  )}
+                                >
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="text-base shrink-0">{item.icon}</span>
+                                    <span className="text-[11px] font-semibold leading-tight truncate">{item.label}</span>
+                                  </div>
+                                  {isSelected && (
+                                    <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${theme.badge}`}>
+                                      <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                    </span>
+                                  )}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Custom triggers added inside this phase */}
+                        {phaseCustomTriggers.length > 0 && (
+                          <div className={cn("mt-3 flex flex-wrap gap-2 pt-3 border-t", theme.chipDivider)}>
+                            {phaseCustomTriggers.map(customTrig => (
+                              <span
+                                key={customTrig.value}
+                                className={cn("inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border", theme.chip)}
+                              >
+                                ⚡ {customTrig.label}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    toggleTrigger({ id: customTrig.value, label: customTrig.label, type: group.customType });
+                                    setCustomTriggerPhaseMap(prev => {
+                                      const next = { ...prev };
+                                      delete next[customTrig.value];
+                                      return next;
+                                    });
+                                  }}
+                                  className="opacity-70 hover:opacity-100"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Per-card Add custom trigger control directly below the triggers */}
+                        <div className="mt-3 pt-1">
+                          {!isAddingHere ? (
+                            <button
+                              type="button"
+                              onClick={() => setActiveCustomTriggerPhase(group.phase)}
+                              className={cn(
+                                "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold transition-colors border",
+                                theme.addBtn
+                              )}
+                            >
+                              <Plus className="h-3.5 w-3.5" /> Add custom trigger
+                            </button>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Input
+                                value={inputVal}
+                                onChange={(e) => setCustomTriggerInputs(prev => ({ ...prev, [group.phase]: e.target.value }))}
+                                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddCustomTriggerForPhase(group.phase, group.customType))}
+                                placeholder={group.placeholder}
+                                className={cn("h-9 text-xs rounded-xl w-48", theme.input)}
+                                autoFocus
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleAddCustomTriggerForPhase(group.phase, group.customType)}
+                                className={cn("h-9 px-3 rounded-xl text-xs font-semibold", theme.addSolid)}
+                              >
+                                Add
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveCustomTriggerPhase(null);
+                                  setCustomTriggerInputs(prev => ({ ...prev, [group.phase]: "" }));
+                                }}
+                                className="text-xs text-slate-500 hover:text-slate-700"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* ── ROW 5: QUALITATIVE NOTES & RECORD EPISODE BAR ────────────── */}
+                <div className="contents lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch">
+                  <div className="order-9 lg:order-none lg:col-span-7 w-full flex flex-col">
+                    {!isNotebookOpen ? (
+                      /* ── CLOSED NOTEBOOK COVER ── */
+                      <button
+                        type="button"
+                        onClick={() => setIsNotebookOpen(true)}
+                        className="group relative w-full min-h-[210px] lg:flex-1 text-left rounded-l-xl rounded-r-3xl overflow-hidden bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 shadow-[0_14px_30px_-10px_rgba(15,23,42,0.45)] border-y border-l border-indigo-400/20 border-r-[8px] border-r-amber-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-10px_rgba(15,23,42,0.55)] active:translate-y-0"
+                      >
+                        {/* Stitched spine on left edge */}
+                        <div className="absolute inset-y-0 left-0 w-8 sm:w-9 bg-gradient-to-r from-slate-950/90 via-indigo-950/80 to-indigo-900/40 border-r border-dashed border-amber-200/30 flex flex-col items-center justify-evenly py-4 pointer-events-none">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-100/25" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-100/25" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-100/25" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-100/25" />
+                        </div>
+
+                        {/* Stacked paper edge strip on right */}
+                        <div className="absolute inset-y-2 right-0 w-1.5 bg-[repeating-linear-gradient(to_bottom,#fef3c7_0px,#fef3c7_2px,#e2e8f0_2px,#e2e8f0_4px)] opacity-80 pointer-events-none" />
+
+                        {/* Bookmark ribbon at top right */}
+                        <div className="absolute top-0 right-10 w-5 h-10 bg-gradient-to-b from-teal-400 to-teal-600 shadow-md [clip-path:polygon(0_0,100%_0,100%_100%,50%_76%,0_100%)] pointer-events-none" />
+
+                        {/* Elastic band near right */}
+                        <div className="absolute inset-y-0 right-4 w-2 bg-amber-300/80 shadow-inner pointer-events-none" />
+
+                        {/* Cover label plate */}
+                        <div className="relative pl-12 pr-12 py-6 sm:py-7 flex flex-col justify-center h-full">
+                          <div className="max-w-md rounded-2xl bg-[#fdfbf4]/95 border border-amber-200/80 px-5 py-4 shadow-md transition-transform duration-200 group-hover:scale-[1.01]">
+                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-indigo-800">
+                                <BookOpen className="h-3 w-3 text-teal-600" /> Personal Notebook
+                              </span>
+                              {notes.trim().length > 0 && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
+                                  Has notes
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                              Record Optional Notes
+                            </h3>
+                            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                              {notes.trim().length > 0
+                                ? `"${notes.trim().slice(0, 88)}${notes.trim().length > 88 ? "..." : ""}"`
+                                : "Tap to open this notebook and type whatever you want about your episode."}
+                            </p>
+                            <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 group-hover:text-teal-700 transition-colors">
+                              <PenLine className="h-3.5 w-3.5" />
+                              {notes.trim().length > 0 ? "Open notebook to edit" : "Open notebook"}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    ) : (
+                      /* ── OPEN LINED NOTEBOOK PAGE ── */
+                      <div className="relative w-full min-h-[210px] lg:flex-1 rounded-l-xl rounded-r-3xl overflow-hidden bg-[#fffdf6] border border-amber-200/90 border-r-[6px] border-r-amber-100 shadow-[0_12px_28px_-10px_rgba(30,41,59,0.2)] flex flex-col animate-in fade-in zoom-in-[0.99] duration-150">
+                        {/* Spiral binding edge */}
+                        <div className="absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-slate-200/90 via-slate-100 to-transparent border-r border-rose-300/70 flex flex-col items-center justify-evenly py-3 pointer-events-none z-10">
+                          {Array.from({ length: 6 }).map((_, i) => (
+                            <span
+                              key={i}
+                              className="w-3 h-3 rounded-full bg-slate-700/80 border-2 border-slate-300 shadow-inner"
+                            />
+                          ))}
+                        </div>
+
+                        {/* Notebook page header */}
+                        <div className="pl-11 pr-4 pt-3.5 pb-2 border-b border-rose-200/70 flex items-center justify-between gap-2 bg-[#fffaf0]">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <BookOpen className="h-4 w-4 text-indigo-600 shrink-0" />
+                            <h3 className="text-sm font-bold text-slate-800 truncate">Record Optional Notes</h3>
+                            <span className="hidden sm:inline text-[10px] font-mono text-slate-400">
+                              • {format(selectedTimestampDate, "MMM d")}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsNotebookOpen(false)}
+                            className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-950 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-full transition-colors shrink-0"
+                          >
+                            Close Cover
+                          </button>
+                        </div>
+
+                        {/* Lined paper writing area */}
+                        <div className="relative flex-1 flex flex-col pl-11 pr-4 py-1 bg-[repeating-linear-gradient(to_bottom,transparent_0px,transparent_27px,rgba(148,163,184,0.28)_27px,rgba(148,163,184,0.28)_28px)]">
+                          <Textarea
+                            autoFocus
+                            placeholder="Type whatever you want here — how it felt, where you were, what helped, or anything else on your mind..."
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                            className="w-full flex-1 min-h-[140px] border-0 bg-transparent p-0 pt-1 text-sm text-slate-800 placeholder:text-slate-400 leading-[28px] resize-none focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                          />
+                        </div>
+
+                        {/* Bottom note line */}
+                        <div className="pl-11 pr-4 py-1.5 bg-[#fffaf0]/90 border-t border-amber-100 flex items-center justify-between text-[10px] text-slate-500">
+                          <span>Saved privately with this episode</span>
+                          {notes.length > 0 && (
+                            <span className="font-mono text-slate-600">{notes.length} chars</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="order-10 lg:order-none lg:col-span-5 w-full p-5 lg:p-6 rounded-3xl bg-violet-100/90 border border-violet-200/70 flex flex-col justify-center gap-3 shadow-xs">
+                    <div className="text-center space-y-1">
+                      <p className="text-xs font-bold uppercase tracking-wider text-violet-700">Ready to Save</p>
+                      <p className="text-[11px] text-violet-900/75">
+                        Your entry updates your HDSS trend and trigger insights right away.
+                      </p>
+                      <p className="text-[11px] font-medium text-indigo-700/90 pt-0.5">
+                        Or tap the bubble button below for voice logging.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSubmit()}
+                      disabled={isSubmitting || (!isDryDay && severity === null)}
+                      className={cn(
+                        "relative overflow-hidden w-full py-4 rounded-2xl bg-gradient-to-r from-violet-700 via-purple-800 to-violet-900 hover:opacity-95 text-white font-bold transition-all shadow-lg shadow-violet-300 text-sm flex items-center justify-center gap-2",
+                        isSubmitting && "cursor-wait animate-beam-glow"
+                      )}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-beam-sweep" />
+                          <span className="relative">Storing Clinical Metrics...</span>
+                        </>
+                      ) : (
+                        <>
+                          💾 Record Episode
+                        </>
+                      )}
+                    </button>
+                    <p className="text-center text-[11px] font-semibold text-violet-700">
+                      {episodesThisWeek} total episode{episodesThisWeek !== 1 ? "s" : ""} recorded in the past 7 days
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
-        {/* ── VOICE LOGGING FLOATING ASSISTANT ─────────────────────────────────── */}
-        <div className="fixed bottom-24 right-6 z-50 flex flex-col items-center gap-3">
+        {/* ── VOICE LOGGING FLOATING ASSISTANT (LOWER-RIGHT ON DESKTOP) ────────── */}
+        <div className="fixed bottom-24 right-4 lg:bottom-3 lg:right-3 z-50 flex flex-col items-end gap-3">
           {isListening && (
-            <div className="bg-slate-900/90 backdrop-blur-md border border-teal-500/40 rounded-2xl p-4 shadow-2xl mb-2 max-w-[220px] text-white">
+            <div className="bg-slate-900/90 backdrop-blur-md border border-teal-500/40 rounded-2xl p-4 shadow-2xl mb-1 max-w-[220px] text-white">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-300">
@@ -1528,14 +2022,15 @@ const LogEpisode = () => {
           <button
             type="button"
             onClick={isListening ? stopListening : startListening}
+            aria-label={isListening ? "Stop voice logging" : "Start voice logging"}
             className={cn(
-              "w-16 h-16 rounded-full flex items-center justify-center shadow-2xl transition-all active:scale-95 border-2 border-white/20",
+              "w-14 h-14 lg:w-14 lg:h-14 rounded-full flex items-center justify-center shadow-2xl transition-all active:scale-95 border-2 border-white/25",
               isListening
                 ? "bg-red-500 text-white animate-pulse"
-                : "bg-gradient-to-tr from-indigo-600 to-teal-500 text-white shadow-indigo-500/30"
+                : "bg-gradient-to-tr from-indigo-600 to-teal-500 text-white shadow-indigo-500/30 hover:scale-105"
             )}
           >
-            {isListening ? <Square className="h-6 w-6 fill-current" /> : <Droplets className="h-7 w-7" />}
+            {isListening ? <Square className="h-5 w-5 fill-current" /> : <Droplets className="h-6 w-6" />}
           </button>
         </div>
 

@@ -44,8 +44,8 @@ We’ve created a dedicated WhatsApp hub for hyperhidrosis warriors:
  Privacy and Data
 
 Your data is yours. HidroAlly never shares personal info without your consent.
-- [Privacy Policy](https://beyondsweat.life#privacy)
-- [Terms of Use](https://beyondsweat.life#terms)
+- [Privacy Policy](https://beyondsweat.org#privacy)
+- [Terms of Use](https://beyondsweat.org#terms)
 - Contact: +2348112289385
 
 

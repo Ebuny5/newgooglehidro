@@ -1004,14 +1004,14 @@ const HidroAllyLanding = () => {
     .footer-company-link {
       color: #b07cf0;
       font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      text-decoration: none;
       transition: color 0.2s ease, opacity 0.2s ease;
     }
 
     .footer-company-link:hover,
     .footer-company-link:focus-visible {
       color: #d5b3ff;
+      text-decoration: none;
       opacity: 0.98;
     }
 
@@ -1393,7 +1393,9 @@ const HidroAllyLanding = () => {
 
       <nav className={scrolled ? 'scrolled' : ''}>
         <a href="/" className="logo" style={{ textDecoration: 'none' }}>
-          <span style={{ fontSize: '24px', marginRight: '8px' }}>🤖</span>
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg overflow-hidden mr-2 shrink-0 shadow-sm">
+            <img src="/sweatsmart-logo.png" alt="HidroAlly" className="w-full h-full object-cover scale-[1.08]" />
+          </span>
           <span className="logo-text">HidroAlly</span>
         </a>
         <div className="nav-links">
@@ -1632,78 +1634,84 @@ const HidroAllyLanding = () => {
       <footer>
         <div className="footer-top">
           <a href="/" className="logo" style={{ textDecoration: 'none' }}>
-            <span style={{ fontSize: '24px', marginRight: '8px' }}>🤖</span>
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg overflow-hidden mr-2 shrink-0 shadow-sm">
+              <img src="/sweatsmart-logo.png" alt="HidroAlly" className="w-full h-full object-cover scale-[1.08]" />
+            </span>
             <span className="logo-text" style={{ fontSize: 16 }}>HidroAlly</span>
           </a>
           <div className="footer-links">
-            <a href="/privacy" className="footer-link">Privacy</a>
+            <a href="/faqs" className="footer-link">FAQs</a>
             <a href="/terms" className="footer-link">Terms</a>
+            <a href="/privacy" className="footer-link">Privacy</a>
+            <a href="/legal" className="footer-link">Legal Information</a>
             <a href="/contact" className="footer-link">Contact</a>
+            <a href="https://www.giftovate.world" target="_blank" rel="noopener noreferrer" className="footer-link">Company</a>
           </div>
         </div>
         <div className="footer-badges-marquee" style={{ marginBottom: '24px' }}>
           <div className="marquee-container">
             <div className="marquee-content">
-              {/* First Set */}
-              <div className="marquee-set">
-                <a href="https://startupbase.io/products/sweatsmart?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://www.producthunt.com/products/sweatsmart?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-sweatsmart" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1194807&theme=dark" alt="HidroAlly - The world’s first AI clinic-in-a-pocket for hyperhidrosis | Product Hunt" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://techbasedirectory.com/product/sweatsmart?utm_source=featured_embed" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://techbasedirectory.com/api/featured-embed" alt="HidroAlly | Techbasedirectory.com" width="200" height="60" />
-                </a>
-                <a href="https://www.f6s.com/giftovate-therapeutics-ltd" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity" style={{ backgroundColor: 'white', borderRadius: '8px', padding: '4px' }}>
-                  <img src="/f6s-award.png" alt="Recognized as 69th AI company in Nigeria" title="Recognized as 69th AI company in Nigeria" style={{ height: '46px', width: 'auto' }} />
-                </a>
-              </div>
-              {/* Second Set (for seamless looping) */}
-              <div className="marquee-set">
-                <a href="https://startupbase.io/products/sweatsmart?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://www.producthunt.com/products/sweatsmart?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-sweatsmart" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1194807&theme=dark" alt="HidroAlly - The world’s first AI clinic-in-a-pocket for hyperhidrosis | Product Hunt" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://techbasedirectory.com/product/sweatsmart?utm_source=featured_embed" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://techbasedirectory.com/api/featured-embed" alt="HidroAlly | Techbasedirectory.com" width="200" height="60" />
-                </a>
-                <a href="https://www.f6s.com/giftovate-therapeutics-ltd" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity" style={{ backgroundColor: 'white', borderRadius: '8px', padding: '4px' }}>
-                  <img src="/f6s-award.png" alt="Recognized as 69th AI company in Nigeria" title="Recognized as 69th AI company in Nigeria" style={{ height: '46px', width: 'auto' }} />
-                </a>
-              </div>
-              {/* Third Set (for seamless looping on wide screens) */}
-              <div className="marquee-set">
-                <a href="https://startupbase.io/products/sweatsmart?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://www.producthunt.com/products/sweatsmart?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-sweatsmart" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1194807&theme=dark" alt="HidroAlly - The world’s first AI clinic-in-a-pocket for hyperhidrosis | Product Hunt" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://techbasedirectory.com/product/sweatsmart?utm_source=featured_embed" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://techbasedirectory.com/api/featured-embed" alt="HidroAlly | Techbasedirectory.com" width="200" height="60" />
-                </a>
-                <a href="https://www.f6s.com/giftovate-therapeutics-ltd" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity" style={{ backgroundColor: 'white', borderRadius: '8px', padding: '4px' }}>
-                  <img src="/f6s-award.png" alt="Recognized as 69th AI company in Nigeria" title="Recognized as 69th AI company in Nigeria" style={{ height: '46px', width: 'auto' }} />
-                </a>
-              </div>
-              {/* Fourth Set (for seamless looping on ultra wide screens) */}
-              <div className="marquee-set">
-                <a href="https://startupbase.io/products/sweatsmart?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://www.producthunt.com/products/sweatsmart?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-sweatsmart" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1194807&theme=dark" alt="HidroAlly - The world’s first AI clinic-in-a-pocket for hyperhidrosis | Product Hunt" style={{ height: '54px', width: 'auto' }} />
-                </a>
-                <a href="https://techbasedirectory.com/product/sweatsmart?utm_source=featured_embed" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-                  <img src="https://techbasedirectory.com/api/featured-embed" alt="HidroAlly | Techbasedirectory.com" width="200" height="60" />
-                </a>
-                <a href="https://www.f6s.com/giftovate-therapeutics-ltd" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity" style={{ backgroundColor: 'white', borderRadius: '8px', padding: '4px' }}>
-                  <img src="/f6s-award.png" alt="Recognized as 69th AI company in Nigeria" title="Recognized as 69th AI company in Nigeria" style={{ height: '46px', width: 'auto' }} />
-                </a>
-              </div>
+              {[0, 1, 2, 3].map((setIdx) => (
+                <div key={setIdx} className="marquee-set" aria-hidden={setIdx > 0}>
+                  <a href="https://startupbase.io/products/sweatsmart?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-dark" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
+                    <img src="https://statics.startupbase.io/site/badges/launched-on-sb-dark.svg" alt="Launched on StartupBase" style={{ height: '54px', width: 'auto' }} />
+                  </a>
+                  <a href="https://www.producthunt.com/products/sweatsmart?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-sweatsmart" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
+                    <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1194807&theme=dark" alt="HidroAlly - The world’s first AI clinic-in-a-pocket for hyperhidrosis | Product Hunt" style={{ height: '54px', width: 'auto' }} />
+                  </a>
+                  <a href="https://techbasedirectory.com/product/sweatsmart?utm_source=featured_embed" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
+                    <img src="https://techbasedirectory.com/api/featured-embed" alt="HidroAlly | Techbasedirectory.com" width="200" height="60" />
+                  </a>
+                  <a
+                    href="https://www.f6s.com/giftovate-therapeutics-ltd"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Recognized as #69 Top Company in Nigeria"
+                    className="hover:opacity-85 transition-opacity inline-flex items-center gap-2 bg-white rounded-lg px-2.5 h-[54px] shrink-0 no-underline"
+                  >
+                    <svg width="20" height="40" viewBox="0 0 24 48" fill="none" aria-hidden="true" className="shrink-0">
+                      <path d="M18 45C9 41 4 32 4 22C4 13 8 6 14 2" stroke="#FF5A00" strokeWidth="1.5" strokeLinecap="round" />
+                      <ellipse cx="7" cy="39" rx="3.2" ry="1.8" transform="rotate(-35 7 39)" fill="#FF5A00" />
+                      <ellipse cx="12" cy="38" rx="3" ry="1.7" transform="rotate(-15 12 38)" fill="#FF5A00" />
+                      <ellipse cx="4.5" cy="31" rx="3.3" ry="1.8" transform="rotate(-55 4.5 31)" fill="#FF5A00" />
+                      <ellipse cx="9.8" cy="30" rx="3" ry="1.7" transform="rotate(-30 9.8 30)" fill="#FF5A00" />
+                      <ellipse cx="4" cy="23" rx="3.3" ry="1.8" transform="rotate(-70 4 23)" fill="#FF5A00" />
+                      <ellipse cx="9" cy="22" rx="3" ry="1.7" transform="rotate(-40 9 22)" fill="#FF5A00" />
+                      <ellipse cx="5.2" cy="15" rx="3.2" ry="1.7" transform="rotate(-82 5.2 15)" fill="#FF5A00" />
+                      <ellipse cx="9.8" cy="14" rx="2.9" ry="1.6" transform="rotate(-52 9.8 14)" fill="#FF5A00" />
+                      <ellipse cx="8.5" cy="8" rx="3" ry="1.6" transform="rotate(-100 8.5 8)" fill="#FF5A00" />
+                      <ellipse cx="12.5" cy="7.5" rx="2.6" ry="1.5" transform="rotate(-65 12.5 7.5)" fill="#FF5A00" />
+                    </svg>
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#EB6F4E] text-white font-black text-[10px] tracking-tighter leading-none shrink-0">
+                      F6S
+                    </span>
+                    <span className="flex flex-col leading-tight text-left pr-1">
+                      <span className="text-[13px] font-bold text-slate-950 whitespace-nowrap">
+                        #69 Top Company in Nigeria
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-800 whitespace-nowrap">
+                        AI (Artificial Intelligence) · June &lsquo;26
+                      </span>
+                    </span>
+                    <svg width="20" height="40" viewBox="0 0 24 48" fill="none" aria-hidden="true" className="shrink-0 -scale-x-100">
+                      <path d="M18 45C9 41 4 32 4 22C4 13 8 6 14 2" stroke="#FF5A00" strokeWidth="1.5" strokeLinecap="round" />
+                      <ellipse cx="7" cy="39" rx="3.2" ry="1.8" transform="rotate(-35 7 39)" fill="#FF5A00" />
+                      <ellipse cx="12" cy="38" rx="3" ry="1.7" transform="rotate(-15 12 38)" fill="#FF5A00" />
+                      <ellipse cx="4.5" cy="31" rx="3.3" ry="1.8" transform="rotate(-55 4.5 31)" fill="#FF5A00" />
+                      <ellipse cx="9.8" cy="30" rx="3" ry="1.7" transform="rotate(-30 9.8 30)" fill="#FF5A00" />
+                      <ellipse cx="4" cy="23" rx="3.3" ry="1.8" transform="rotate(-70 4 23)" fill="#FF5A00" />
+                      <ellipse cx="9" cy="22" rx="3" ry="1.7" transform="rotate(-40 9 22)" fill="#FF5A00" />
+                      <ellipse cx="5.2" cy="15" rx="3.2" ry="1.7" transform="rotate(-82 5.2 15)" fill="#FF5A00" />
+                      <ellipse cx="9.8" cy="14" rx="2.9" ry="1.6" transform="rotate(-52 9.8 14)" fill="#FF5A00" />
+                      <ellipse cx="8.5" cy="8" rx="3" ry="1.6" transform="rotate(-100 8.5 8)" fill="#FF5A00" />
+                      <ellipse cx="12.5" cy="7.5" rx="2.6" ry="1.5" transform="rotate(-65 12.5 7.5)" fill="#FF5A00" />
+                    </svg>
+                  </a>
+                  <a href="https://elevenlabs.io/startup-grants" target="_blank" rel="noopener noreferrer" className="badge-pill-dark" title="Supported by ElevenLabs Startup Grants">
+                    <img src="/elevenlabs-grants-dark.webp" alt="ElevenLabs Grants" className="badge-logo-elevenlabs" />
+                  </a>
+                </div>
+              ))}
             </div>
           </div>
         </div>

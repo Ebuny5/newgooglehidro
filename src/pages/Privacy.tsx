@@ -1,13 +1,10 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
 import {
-  ChevronLeft,
   ShieldCheck,
   Lock,
   EyeOff,
   Download,
   Mail,
-  Building2,
 } from "lucide-react";
 import PageTransition from "@/components/layout/PageTransition";
 
@@ -28,8 +25,6 @@ const SECTIONS = [
 ];
 
 export default function Privacy() {
-  const navigate = useNavigate();
-
   return (
     <PageTransition>
       <div className="min-h-[100dvh] w-full bg-[#F8FAFC] text-slate-900">
@@ -41,34 +36,7 @@ export default function Privacy() {
               "radial-gradient(55% 95% at 88% 10%, rgba(110, 231, 183, 0.30) 0%, transparent 62%), radial-gradient(50% 90% at 8% 95%, rgba(56, 189, 248, 0.28) 0%, transparent 60%), linear-gradient(128deg, #0F766E 0%, #0891B2 52%, #1D4ED8 100%)",
           }}
         >
-          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-11 lg:pt-12 lg:pb-14">
-            <div className="flex items-center justify-between gap-4 mb-8 lg:mb-10">
-              <button
-                onClick={() => (window.history.length > 2 ? navigate(-1) : navigate("/"))}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Back
-              </button>
-
-              <nav className="inline-flex items-center p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 shrink-0">
-                <Link
-                  to="/terms"
-                  className="px-3.5 py-1.5 rounded-lg text-white/90 hover:text-white hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
-                >
-                  Terms
-                </Link>
-                <span className="px-3.5 py-1.5 rounded-lg bg-white text-teal-800 text-xs font-semibold shadow-sm whitespace-nowrap shrink-0">
-                  Privacy
-                </span>
-                <Link
-                  to="/legal"
-                  className="px-3.5 py-1.5 rounded-lg text-white/90 hover:text-white hover:bg-white/10 text-xs font-medium transition-colors hidden sm:inline-block whitespace-nowrap shrink-0"
-                >
-                  Legal
-                </Link>
-              </nav>
-            </div>
+          <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-10 pb-11 lg:pt-14 lg:pb-14">
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
               <div className="lg:col-span-8 space-y-4">
@@ -165,8 +133,8 @@ export default function Privacy() {
           <div className="lg:col-span-9 space-y-5">
             <Section id="overview" num="01" title="Our Privacy Promise">
               <p>
-                HidroAlly is operated by <strong className="text-slate-900">Giftovate Therapeutics Ltd.</strong>{" "}
-                (RC 8721638, Nigeria), in partnership with the Beyond Sweat Foundation. We collect
+                HidroAlly is operated by <strong className="text-slate-900">Giftovate Therapeutics Ltd.</strong>,
+                in partnership with the Beyond Sweat Foundation. We collect
                 only the information genuinely needed to deliver accurate sweat-risk monitoring,
                 trigger analytics, dermatologist-ready reports, and supportive guidance.
               </p>
@@ -317,24 +285,6 @@ export default function Privacy() {
                 We may update this Privacy Policy as HidroAlly grows. Material updates will be
                 announced clearly inside the app or via email before taking effect.
               </p>
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-3">
-                <div className="space-y-1">
-                  <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-teal-600" />
-                    Giftovate Therapeutics Ltd. (RC 8721638)
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    Data Protection & Privacy Inquiries · Response within 30 days
-                  </p>
-                </div>
-                <a
-                  href="mailto:support@hidroally.com"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors shrink-0 whitespace-nowrap"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  support@hidroally.com
-                </a>
-              </div>
             </Section>
           </div>
         </main>

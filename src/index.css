@@ -300,7 +300,7 @@ body {
 .marquee-content {
   display: flex;
   width: max-content;
-  animation: marquee 15s linear infinite;
+  animation: marquee 20s linear infinite;
 }
 
 .marquee-content:hover {
@@ -319,6 +319,7 @@ body {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
+  text-decoration: none;
 }
 
 .marquee-set img {
@@ -327,6 +328,27 @@ body {
   max-width: none !important;
   display: block;
   flex-shrink: 0;
+}
+
+.marquee-set .badge-pill-dark {
+  height: 54px;
+  padding: 0 18px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.marquee-set .badge-pill-dark:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.marquee-set img.badge-logo-elevenlabs {
+  height: 20px !important;
 }
 
 @keyframes marquee {
@@ -340,7 +362,7 @@ body {
 
 @media (max-width: 640px) {
   .marquee-content {
-    animation-duration: 25s;
+    animation-duration: 29s;
   }
   .marquee-set {
     gap: 16px;
@@ -348,6 +370,14 @@ body {
   }
   .marquee-set img {
     height: 42px !important;
+  }
+  .marquee-set .badge-pill-dark {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 8px;
+  }
+  .marquee-set img.badge-logo-elevenlabs {
+    height: 16px !important;
   }
 }
 

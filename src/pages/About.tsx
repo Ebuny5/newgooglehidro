@@ -17,7 +17,7 @@ const About = () => {
           </CardHeader>
           <CardContent className="space-y-4 text-gray-700">
             <p>
-              At <a href="https://www.giftovate.world" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+              At <a href="https://www.giftovate.world" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 no-underline inline-flex items-center gap-1 transition-colors">
                 Giftovate Therapeutics Ltd <ExternalLink className="w-4 h-4" />
               </a>, we are reimagining digital health for invisible and stigmatized conditions. Our flagship innovation, the HidroAlly app, empowers individuals living with hyperhidrosis to log symptoms, analyze triggers, and receive personalized recommendations for better daily management.
             </p>
@@ -27,7 +27,7 @@ const About = () => {
             </p>
             
             <p>
-              In partnership with the <a href="https://www.beyondsweat.life" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+              In partnership with the <a href="https://www.beyondsweat.org" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 no-underline inline-flex items-center gap-1 transition-colors">
                 Beyond Sweat Foundation <ExternalLink className="w-4 h-4" />
               </a>, we are also developing eco-capsule cooling devices and thermoelectric gloves and socks — practical, affordable solutions to give hyperhidrosis warriors comfort and confidence, especially in Africa's hot climate.
             </p>

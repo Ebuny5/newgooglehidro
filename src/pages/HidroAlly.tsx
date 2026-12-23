@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import PageTransition from '@/components/layout/PageTransition';
-import { Send, Sparkles, Loader2, Copy, Check, Mic, MicOff,
-  Trash2, Volume2, VolumeX, FileText, ChevronRight, ChevronLeft,
-  Zap, AlertTriangle, PenSquare, History, ImagePlus, X,
-  Square, Settings2 } from 'lucide-react';
+import { Sparkles, Loader2, Copy, Check, Mic, MicOff,
+  Trash2, Volume2, VolumeX, FileText, ChevronLeft,
+  Zap, PenSquare, History, ImagePlus, X,
+  Square, PanelLeft, AudioLines, ArrowUp, MessageSquare } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -115,6 +115,105 @@ const EdaPill = ({ value, phase }: { value: number; phase: string }) => {
   );
 };
 
+// ── Lightweight Markdown renderer (renders **bold**, headings, lists cleanly) ─
+const renderInline = (text: string, keyPrefix: string) => {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={`${keyPrefix}-b-${i}`} className="font-semibold text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={`${keyPrefix}-t-${i}`}>{part.replace(/\*/g, '')}</span>;
+  });
+};
+
+const FormattedMessage = ({ content }: { content: string }) => {
+  const cleaned = cleanHdssDecimals(content || '');
+  const lines = cleaned.split('\n');
+  const blocks: JSX.Element[] = [];
+  let listItems: { marker: string; text: string; key: string }[] = [];
+  let listType: 'ul' | 'ol' | null = null;
+
+  const flushList = (idx: number) => {
+    if (!listItems.length || !listType) return;
+    if (listType === 'ol') {
+      blocks.push(
+        <ol key={`ol-${idx}`} className="my-2 ml-5 space-y-1.5 list-decimal marker:text-teal-400/90 marker:font-semibold">
+          {listItems.map((item) => (
+            <li key={item.key} className="leading-relaxed pl-1">
+              {renderInline(item.text, item.key)}
+            </li>
+          ))}
+        </ol>
+      );
+    } else {
+      blocks.push(
+        <ul key={`ul-${idx}`} className="my-2 ml-5 space-y-1.5 list-disc marker:text-teal-400/80">
+          {listItems.map((item) => (
+            <li key={item.key} className="leading-relaxed pl-1">
+              {renderInline(item.text, item.key)}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    listItems = [];
+    listType = null;
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line) {
+      flushList(idx);
+      return;
+    }
+
+    const headingMatch = line.match(/^#{1,3}\s+(.+)/);
+    if (headingMatch) {
+      flushList(idx);
+      blocks.push(
+        <h4 key={`h-${idx}`} className="mt-4 mb-1.5 text-[15px] font-bold text-white tracking-tight">
+          {renderInline(headingMatch[1], `h-${idx}`)}
+        </h4>
+      );
+      return;
+    }
+
+    const orderedMatch = line.match(/^(\d+)\.\s+(.+)/);
+    if (orderedMatch) {
+      if (listType !== 'ol') {
+        flushList(idx);
+        listType = 'ol';
+      }
+      listItems.push({ marker: orderedMatch[1], text: orderedMatch[2], key: `li-${idx}` });
+      return;
+    }
+
+    const bulletMatch = line.match(/^[-•*]\s+(.+)/);
+    if (bulletMatch) {
+      if (listType !== 'ul') {
+        flushList(idx);
+        listType = 'ul';
+      }
+      listItems.push({ marker: '•', text: bulletMatch[1], key: `li-${idx}` });
+      return;
+    }
+
+    flushList(idx);
+    blocks.push(
+      <p key={`p-${idx}`} className="my-2 first:mt-0 last:mb-0 leading-7 text-slate-200/95">
+        {renderInline(line, `p-${idx}`)}
+      </p>
+    );
+  });
+
+  flushList(lines.length);
+  return <div className="space-y-0.5 text-[14.5px] sm:text-[15px]">{blocks}</div>;
+};
+
 // ── Message bubble ────────────────────────────────────────────────────────────
 const MessageBubble = ({
   message, index, copiedIndex, speakingIndex,
@@ -131,21 +230,20 @@ const MessageBubble = ({
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[78%] space-y-2">
+        <div className="max-w-[82%] sm:max-w-[70%] space-y-2">
           {message.imageUrl && (
             <img
               src={message.imageUrl}
               alt="Attached"
-              className="rounded-xl max-h-52 w-auto ml-auto block"
-              style={{ border: '1px solid rgba(255,255,255,0.15)' }}
+              className="rounded-2xl max-h-60 w-auto ml-auto block border border-white/15"
             />
           )}
           {message.content && (
             <div
-              className="px-4 py-3 rounded-2xl rounded-tr-sm text-sm leading-relaxed text-white"
+              className="px-4 py-3 rounded-3xl rounded-br-md text-[14.5px] sm:text-[15px] leading-relaxed text-white"
               style={{
                 background: 'linear-gradient(135deg, #7c3aed, #6d28d9)',
-                boxShadow: '0 4px 20px rgba(124,58,237,0.3)',
+                boxShadow: '0 4px 18px rgba(109,40,217,0.28)',
               }}
             >
               {message.content}
@@ -157,49 +255,42 @@ const MessageBubble = ({
   }
 
   return (
-    <div className="flex justify-start gap-2.5">
+    <div className="flex justify-start items-start gap-3 sm:gap-4 group">
       <div
-        className="w-7 h-7 rounded-full shrink-0 mt-0.5 flex items-center justify-center neural-idle"
-        style={{ background: 'linear-gradient(135deg, #00BCD4, #0097A7)', boxShadow: '0 0 12px rgba(0,188,212,0.4)' }}
+        className="w-8 h-8 rounded-full shrink-0 mt-0.5 flex items-center justify-center neural-idle"
+        style={{ background: 'linear-gradient(135deg, #06b6d4, #0d9488)', boxShadow: '0 0 14px rgba(6,182,212,0.35)' }}
       >
-        <Sparkles className="h-3.5 w-3.5 text-white" />
+        <Sparkles className="h-4 w-4 text-white" />
       </div>
 
-      <div className="max-w-[80%] space-y-1">
-        <div
-          className={`px-4 py-3 rounded-2xl rounded-tl-sm text-sm leading-relaxed ${isReport ? 'font-mono text-xs' : ''}`}
-          style={{
-            background: 'rgba(255,255,255,0.06)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
-            color: '#e2e8f0',
-            whiteSpace: 'pre-wrap',
-          }}
-        >
-          {cleanHdssDecimals(message.content)}
-        </div>
+      <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
+        {isReport ? (
+          <div className="px-4 py-3.5 rounded-2xl bg-white/[0.05] border border-white/10 font-mono text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
+            {cleanHdssDecimals(message.content)}
+          </div>
+        ) : (
+          <FormattedMessage content={message.content} />
+        )}
 
         {message.content && (
-          <div className="flex items-center gap-1 pl-1">
+          <div className="flex items-center gap-1 pt-1">
             <button
-              onClick={() => onCopy(cleanHdssDecimals(message.content), index)}
-              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+              onClick={() => onCopy(cleanHdssDecimals(message.content).replace(/\*\*/g, ''), index)}
+              className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-white/10 transition-colors text-slate-400 hover:text-slate-100"
               title="Copy"
             >
               {copiedIndex === index
                 ? <Check className="h-3.5 w-3.5 text-teal-400" />
-                : <Copy className="h-3.5 w-3.5 text-white/30 hover:text-white/60" />}
+                : <Copy className="h-3.5 w-3.5" />}
             </button>
             <button
-              onClick={() => onSpeak(message.content, index)}
-              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+              onClick={() => onSpeak(message.content.replace(/\*\*/g, ''), index)}
+              className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg hover:bg-white/10 transition-colors text-slate-400 hover:text-slate-100"
               title={isSpeakingThis ? 'Stop speaking' : 'Read aloud'}
             >
               {isSpeakingThis
                 ? <VolumeX className="h-3.5 w-3.5 text-teal-400" />
-                : <Volume2 className="h-3.5 w-3.5 text-white/30 hover:text-white/60" />}
+                : <Volume2 className="h-3.5 w-3.5" />}
             </button>
             {isReport && (
               <button
@@ -213,9 +304,9 @@ const MessageBubble = ({
                   URL.revokeObjectURL(url);
                   toast.success('Warrior Report downloaded');
                 }}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold text-teal-300 border border-teal-500/40 hover:bg-teal-500/20 transition-colors ml-1"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-teal-300 border border-teal-500/40 hover:bg-teal-500/20 transition-colors ml-1"
               >
-                <FileText className="h-3 w-3" /> Download Report
+                <FileText className="h-3.5 w-3.5" /> Download Report
               </button>
             )}
           </div>
@@ -227,76 +318,97 @@ const MessageBubble = ({
 
 // ── Typing indicator ──────────────────────────────────────────────────────────
 const TypingIndicator = () => (
-  <div className="flex justify-start gap-2.5">
+  <div className="flex justify-start items-center gap-3 sm:gap-4">
     <div
-      className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center neural-thinking"
-      style={{ background: 'linear-gradient(135deg, #00BCD4, #0097A7)', boxShadow: '0 0 12px rgba(0,188,212,0.6)' }}
+      className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center neural-thinking"
+      style={{ background: 'linear-gradient(135deg, #06b6d4, #0d9488)', boxShadow: '0 0 14px rgba(6,182,212,0.5)' }}
     >
-      <Sparkles className="h-3.5 w-3.5 text-white" />
+      <Sparkles className="h-4 w-4 text-white" />
     </div>
-    <div
-      className="px-4 py-3 rounded-2xl rounded-tl-sm flex items-center gap-1.5"
-      style={{ background: 'rgba(255,255,255,0.06)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,0.1)' }}
-    >
+    <div className="flex items-center gap-1.5 py-2">
       <div className="w-2 h-2 rounded-full bg-teal-400 typing-dot-1" />
       <div className="w-2 h-2 rounded-full bg-teal-400 typing-dot-2" />
       <div className="w-2 h-2 rounded-full bg-teal-400 typing-dot-3" />
-      <span className="text-[10px] text-white/40 ml-1">HidroAlly is thinking...</span>
+      <span className="text-xs text-slate-400 ml-1.5">HidroAlly is thinking...</span>
     </div>
   </div>
 );
 
-// ── History sidebar ───────────────────────────────────────────────────────────
+// ── History sidebar (persistent on desktop when open, slide-in drawer on mobile) ─
 const HistorySidebar = ({
-  open, conversations, currentId, onLoad, onDelete, onClose,
+  open, conversations, currentId, onLoad, onDelete, onNewChat, onClose,
 }: {
   open: boolean; conversations: Conversation[]; currentId: string | null;
-  onLoad: (id: string) => void; onDelete: (id: string) => void; onClose: () => void;
+  onLoad: (id: string) => void; onDelete: (id: string) => void;
+  onNewChat: () => void; onClose: () => void;
 }) => {
   return (
-    <div
-      className={`fixed inset-y-0 right-0 w-72 z-50 transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`}
-      style={{
-        background: 'rgba(10, 10, 30, 0.95)',
-        backdropFilter: 'blur(20px)',
-        borderLeft: '1px solid rgba(255,255,255,0.08)',
-      }}
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 w-72 shrink-0 flex flex-col transition-all duration-200 ease-out border-r border-white/[0.08] bg-[#070B19]/98 backdrop-blur-xl lg:static ${
+        open ? 'translate-x-0 lg:w-72' : '-translate-x-full lg:translate-x-0 lg:w-0 lg:overflow-hidden lg:border-r-0'
+      }`}
     >
-      <div className="flex items-center justify-between p-4 border-b border-white/10">
-        <h3 className="font-bold text-white text-sm">Chat History</h3>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onClose()}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition-colors"
-          >✕</button>
-        </div>
+      <div className="flex items-center justify-between gap-2 p-3.5 border-b border-white/[0.07]">
+        <button
+          onClick={() => { onNewChat(); onClose(); }}
+          className="flex-1 min-h-[40px] inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.08] text-xs font-semibold text-white transition-colors whitespace-nowrap"
+        >
+          <PenSquare className="h-3.5 w-3.5 text-teal-300 shrink-0" />
+          New chat
+        </button>
+        <button
+          onClick={onClose}
+          aria-label="Close sidebar"
+          className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition-colors shrink-0"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
-      <div className="overflow-y-auto h-full pb-20 p-2 space-y-1">
+
+      <div className="px-3 pt-3 pb-1.5">
+        <p className="text-[11px] font-semibold tracking-wide text-slate-400 px-2">
+          Recent conversations
+        </p>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-2 pb-6 space-y-0.5">
         {conversations.length === 0 && (
-          <p className="text-xs text-white/30 text-center py-8">No conversations yet</p>
-        )}
-        {conversations.map(conv => (
-          <div
-            key={conv.id}
-            onClick={() => onLoad(conv.id)}
-            className={`flex items-center gap-2 p-3 rounded-xl transition-all cursor-pointer ${
-              currentId === conv.id ? 'bg-teal-500/20 border border-teal-500/30' : 'hover:bg-white/5'
-            }`}
-          >
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-white/80 truncate">{conv.title}</p>
-              <p className="text-[10px] text-white/30 mt-0.5">{format(new Date(conv.updated_at), 'MMM d, yyyy')}</p>
-            </div>
-            <button
-              onClick={e => { e.stopPropagation(); onDelete(conv.id); }}
-              className="w-7 h-7 rounded-full bg-white/5 hover:bg-red-500/80 flex items-center justify-center shrink-0 transition-all active:scale-95 group"
-            >
-              <Trash2 className="h-3.5 w-3.5 text-white/40 group-hover:text-white transition-colors" />
-            </button>
+          <div className="text-center py-10 px-4 space-y-2">
+            <MessageSquare className="h-6 w-6 text-slate-600 mx-auto" />
+            <p className="text-xs text-slate-400">Your saved chats will appear here</p>
           </div>
-        ))}
+        )}
+        {conversations.map(conv => {
+          const active = currentId === conv.id;
+          return (
+            <div
+              key={conv.id}
+              onClick={() => { onLoad(conv.id); }}
+              className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                active
+                  ? 'bg-teal-500/15 border border-teal-400/30 text-white'
+                  : 'border border-transparent hover:bg-white/[0.06] text-slate-300'
+              }`}
+            >
+              <MessageSquare className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-teal-300' : 'text-slate-500'}`} />
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-medium truncate">{conv.title}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">
+                  {format(new Date(conv.updated_at), 'MMM d, yyyy')}
+                </p>
+              </div>
+              <button
+                onClick={e => { e.stopPropagation(); onDelete(conv.id); }}
+                aria-label="Delete conversation"
+                className="w-7 h-7 rounded-lg opacity-70 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-rose-500/80 flex items-center justify-center shrink-0 transition-all"
+              >
+                <Trash2 className="h-3.5 w-3.5 text-slate-300 hover:text-white" />
+              </button>
+            </div>
+          );
+        })}
       </div>
-    </div>
+    </aside>
   );
 };
 
@@ -323,7 +435,9 @@ const HidroAlly = () => {
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
-  const [historyOpen, setHistoryOpen]     = useState(false);
+  const [historyOpen, setHistoryOpen]     = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
+  );
   const [showSuggestions, setShowSuggestions] = useState(true);
 
   // ── Voice state ───────────────────────────────────────────────────────────
@@ -1014,10 +1128,9 @@ const HidroAlly = () => {
             const delta = parsed.choices?.[0]?.delta?.content || '';
             if (delta) {
               assistantText += delta;
-              const cleanText = assistantText.replace(/\*/g, '');
               setMessages(prev => {
                 const updated = [...prev];
-                updated[updated.length - 1] = { role: 'assistant', content: cleanText };
+                updated[updated.length - 1] = { role: 'assistant', content: assistantText };
                 return updated;
               });
             }
@@ -1037,8 +1150,6 @@ const HidroAlly = () => {
         if (wordCount > 30) return false;
         return /^(hi|hey|hello|good morning|good afternoon|good evening|howdy|sup|what'?s up|yo)\b/i.test(clean);
       };
-
-      assistantText = assistantText.replace(/\*/g, '');
 
       // Persistent safety notice lives below the chat input; strip any per-message copy.
       void isShortGreetingResponse;
@@ -1089,278 +1200,307 @@ const HidroAlly = () => {
   };
 
   // ── JSX ───────────────────────────────────────────────────────────────────
+  const isWelcomeState = messages.length <= 1 && !isLoading;
+  const firstName = profile?.display_name?.split(' ')[0] || user?.email?.split('@')[0] || 'Warrior';
+
   return (
     <PageTransition>
       <div
-        className="flex flex-col h-screen"
+        className="flex h-[100dvh] w-full overflow-hidden text-white"
         style={{
-          background: 'linear-gradient(135deg, #0a0a1e 0%, #0d1b2a 50%, #0a0a1e 100%)',
+          background:
+            'radial-gradient(50% 45% at 70% 0%, rgba(6, 182, 212, 0.10) 0%, transparent 70%), radial-gradient(45% 45% at 20% 100%, rgba(124, 58, 237, 0.08) 0%, transparent 70%), #090D1A',
         }}
       >
-        {/* History Sidebar */}
+        {/* Left History Sidebar (persistent on desktop, drawer on mobile) */}
         <HistorySidebar
           open={historyOpen}
           conversations={conversations}
           currentId={currentConversationId}
           onLoad={loadConversation}
           onDelete={deleteConversation}
+          onNewChat={handleNewChat}
           onClose={() => setHistoryOpen(false)}
         />
         {historyOpen && (
           <div
-            className="fixed inset-0 z-40 bg-black/40"
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] lg:hidden"
             onClick={() => setHistoryOpen(false)}
           />
         )}
 
-        {/* Header */}
-        <div
-          className="shrink-0 flex items-center justify-between px-2 sm:px-4 py-3 border-b"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(10,10,30,0.8)', backdropFilter: 'blur(20px)' }}
-        >
-          <div className="flex items-center gap-1.5 sm:gap-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="p-1 sm:p-1.5 rounded-lg hover:bg-white/10 transition-colors text-white/50 hover:text-white -ml-1 sm:ml-0"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <div
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center neural-idle shrink-0"
-              style={{ background: 'linear-gradient(135deg, #00BCD4, #0097A7)', boxShadow: '0 0 16px rgba(0,188,212,0.5)' }}
-            >
-              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate">HidroAlly</p>
-              <p className="text-[9px] sm:text-[10px] text-teal-400 leading-[1.1]">Your hyperhidrosis<br/>companion</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {edaReading && <EdaPill value={edaReading.value} phase={edaReading.phase} />}
-            <button
-              onClick={handleNewChat}
-              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-white/50 hover:text-white"
-              title="New chat"
-            >
-              <PenSquare className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setHistoryOpen(true)}
-              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-white/50 hover:text-white"
-              title="Chat history"
-            >
-              <History className="h-4 w-4" />
-            </button>
-            {dashboardAnalytics && (
+        {/* Right Main Chat Column */}
+        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+          {/* Top Header */}
+          <header className="shrink-0 flex items-center justify-between gap-3 px-3 sm:px-5 h-14 border-b border-white/[0.07] bg-[#090D1A]/85 backdrop-blur-xl">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <button
-                onClick={generatePDFReport}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-teal-300 border border-teal-500/40 hover:bg-teal-500/20 transition-colors"
+                onClick={() => navigate(-1)}
+                aria-label="Go back"
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors text-slate-400 hover:text-white shrink-0"
               >
-                <FileText className="h-3.5 w-3.5" /> Report
+                <ChevronLeft className="h-5 w-5" />
               </button>
-            )}
-          </div>
-        </div>
-
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-          {messages.map((message, index) => (
-            <MessageBubble
-              key={index}
-              message={message}
-              index={index}
-              copiedIndex={copiedIndex}
-              speakingIndex={speakingIndex}
-              onCopy={handleCopy}
-              onSpeak={speakMessage}
-            />
-          ))}
-          {isLoading && <TypingIndicator />}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Suggestion prompts */}
-        {showSuggestions && messages.length <= 1 && !isLoading && (
-          <div className="shrink-0 px-4 pb-2">
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-              {SUGGESTION_PROMPTS.map((prompt, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setInput(prompt.text); textareaRef.current?.focus(); }}
-                  className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-white/70 hover:text-white transition-all hover:scale-[1.02] active:scale-[0.98]"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    backdropFilter: 'blur(8px)',
-                  }}
-                >
-                  <span>{prompt.icon}</span>
-                  <span className="whitespace-nowrap">{prompt.text}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Input area */}
-        <div
-          className="shrink-0 px-4 py-3 border-t"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(10,10,30,0.9)', backdropFilter: 'blur(20px)' }}
-        >
-          {/* Voice status banners */}
-          {isRecording && (
-            <div className="mb-2 flex items-center justify-between px-3 py-2 rounded-xl bg-red-500/20 border border-red-500/40">
-              <div className="flex items-center gap-2">
-                <div className="flex gap-0.5 items-end h-4">
-                  {[1,2,3,4,5].map(i => (
-                    <div key={i} className={`w-0.5 bg-red-400 rounded-full wave-bar-${i}`} />
-                  ))}
-                </div>
-                <span className="text-xs font-bold text-red-300">Recording — tap stop when done</span>
+              <button
+                onClick={() => setHistoryOpen(v => !v)}
+                aria-label="Toggle chat history"
+                title="Chat history"
+                className="hidden lg:flex min-h-[36px] min-w-[36px] items-center justify-center rounded-xl hover:bg-white/10 transition-colors text-slate-400 hover:text-white shrink-0"
+              >
+                <PanelLeft className="h-4 w-4" />
+              </button>
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center neural-idle shrink-0"
+                style={{ background: 'linear-gradient(135deg, #06b6d4, #0d9488)', boxShadow: '0 0 14px rgba(6,182,212,0.4)' }}
+              >
+                <Sparkles className="h-4 w-4 text-white" />
               </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white leading-tight truncate">HidroAlly</p>
+                <p className="text-[11px] text-teal-300/90 leading-tight whitespace-nowrap truncate">
+                  Hyperhidrosis companion
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {edaReading && <EdaPill value={edaReading.value} phase={edaReading.phase} />}
               <button
-                onClick={stopVoiceChat}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-500 text-white text-xs font-bold active:scale-95 record-pulse"
+                onClick={handleNewChat}
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors text-slate-400 hover:text-white lg:hidden"
+                title="New chat"
               >
-                <Square className="h-3 w-3 fill-white" /> Stop
+                <PenSquare className="h-4 w-4" />
               </button>
-            </div>
-          )}
-
-          {isProcessingVoice && (
-            <div className="mb-2 flex items-center gap-2 px-3 py-2 rounded-xl bg-teal-500/20 border border-teal-500/40">
-              <Loader2 className="h-3.5 w-3.5 text-teal-400 animate-spin" />
-              <span className="text-xs font-bold text-teal-300">Processing your voice...</span>
-            </div>
-          )}
-
-          {/* Pending image preview */}
-          {pendingImage && (
-            <div className="mb-2 relative inline-block">
-              <img
-                src={pendingImage}
-                alt="Pending"
-                className="h-16 w-auto rounded-xl object-cover"
-                style={{ border: '1px solid rgba(255,255,255,0.2)' }}
-              />
               <button
-                onClick={() => setPendingImage(null)}
-                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 flex items-center justify-center"
+                onClick={() => setHistoryOpen(true)}
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors text-slate-400 hover:text-white lg:hidden"
+                title="Chat history"
               >
-                <X className="h-3 w-3 text-white" />
+                <History className="h-4 w-4" />
               </button>
+              {dashboardAnalytics && (
+                <button
+                  onClick={generatePDFReport}
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold text-teal-200 bg-teal-500/12 border border-teal-400/30 hover:bg-teal-500/20 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Clinical Report</span>
+                  <span className="sm:hidden">Report</span>
+                </button>
+              )}
             </div>
-          )}
+          </header>
 
-          <div className="flex items-end gap-2">
-            {/* Mic button — real-time Web Speech API */}
-            <button
-              onClick={toggleVoice}
-              className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
-                isListening
-                  ? 'bg-teal-500/30 border border-teal-500/60 record-pulse'
-                  : 'hover:bg-white/10'
-              }`}
-              style={isListening ? {} : { border: '1px solid rgba(255,255,255,0.1)' }}
-              title={isListening ? 'Tap to stop' : 'Tap to speak'}
-            >
-              {isListening
-                ? <MicOff className="h-4 w-4 text-teal-400" />
-                : <Mic className="h-4 w-4 text-white/50" />}
-            </button>
+          {/* Messages / Empty Welcome Canvas */}
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6">
+            {isWelcomeState ? (
+              <div className="max-w-3xl mx-auto min-h-full flex flex-col justify-center py-8 sm:py-12 space-y-8">
+                <div className="text-center space-y-3">
+                  <div
+                    className="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center neural-idle"
+                    style={{ background: 'linear-gradient(135deg, #06b6d4, #0d9488)', boxShadow: '0 8px 30px rgba(6,182,212,0.32)' }}
+                  >
+                    <Sparkles className="h-7 w-7 text-white" />
+                  </div>
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    Hello, {firstName}
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-400 max-w-lg mx-auto leading-relaxed">
+                    {messages[0]?.content || "I'm your personal hyperhidrosis companion. Ask anything about your triggers, treatments, or climate."}
+                  </p>
+                </div>
 
-            {/* Image attach */}
-            <button
-              onClick={() => imageInputRef.current?.click()}
-              className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center hover:bg-white/10 transition-all active:scale-95"
-              style={{ border: '1px solid rgba(255,255,255,0.1)' }}
-              title="Attach image or PDF"
-            >
-              <ImagePlus className="h-4 w-4 text-white/50" />
-            </button>
-            <input ref={imageInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleImageAttach} />
-
-            {/* Text input */}
-            <div className="flex-1 relative">
-              {isListening && (
-                <div className="absolute -top-6 left-0 flex items-center gap-1.5">
-                  <div className="flex gap-0.5 items-end h-3">
-                    {[1,2,3,4,5].map(i => (
-                      <div key={i} className={`w-0.5 bg-teal-400 rounded-full wave-bar-${i}`} />
+                {showSuggestions && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {SUGGESTION_PROMPTS.slice(0, 4).map((prompt, i) => (
+                      <button
+                        key={i}
+                        onClick={() => { setInput(prompt.text); textareaRef.current?.focus(); }}
+                        className="group flex items-start gap-3 p-4 rounded-2xl text-left bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-teal-400/35 transition-all"
+                      >
+                        <span className="text-lg shrink-0 leading-none mt-0.5">{prompt.icon}</span>
+                        <span className="text-sm font-medium text-slate-200 group-hover:text-white leading-snug">
+                          {prompt.text}
+                        </span>
+                      </button>
                     ))}
                   </div>
-                  <span className="text-[10px] text-teal-400 font-semibold">Listening...</span>
-                </div>
-              )}
-              <textarea
-                ref={textareaRef}
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend();
-                  }
-                }}
-                placeholder={isListening ? 'Speak now — words appear here...' : 'Ask HidroAlly anything...'}
-                rows={1}
-                className="w-full resize-none rounded-xl px-3 py-2.5 text-sm text-white placeholder-white/30 outline-none transition-all"
-                style={{
-                  background: 'rgba(255,255,255,0.06)',
-                  border: isListening ? '1px solid rgba(0,188,212,0.5)' : '1px solid rgba(255,255,255,0.1)',
-                  maxHeight: '120px',
-                  lineHeight: '1.5',
-                }}
-              />
-            </div>
-
-            {/* Voice chat button */}
-            <button
-              onClick={isRecording ? stopVoiceChat : startVoiceChat}
-              disabled={isProcessingVoice}
-              className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
-                isRecording
-                  ? 'bg-red-500/30 border border-red-500/60 record-pulse'
-                  : isProcessingVoice
-                  ? 'opacity-50 cursor-not-allowed'
-                  : 'hover:bg-white/10'
-              }`}
-              style={isRecording || isProcessingVoice ? {} : { border: '1px solid rgba(255,255,255,0.1)' }}
-              title={isRecording ? 'Stop recording' : 'Start voice chat'}
-            >
-              {isRecording
-                ? <Square className="h-4 w-4 text-red-400 fill-red-400" />
-                : isProcessingVoice
-                ? <Loader2 className="h-4 w-4 text-teal-400 animate-spin" />
-                : <AlertTriangle className="h-4 w-4 text-white/50 rotate-180" />}
-            </button>
-
-            {/* Send / Stop */}
-            <button
-              onClick={isLoading ? handleStop : () => handleSend()}
-              disabled={!isLoading && !input.trim() && !pendingImage}
-              className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-95 disabled:opacity-30"
-              style={{
-                background: isLoading
-                  ? 'rgba(239,68,68,0.3)'
-                  : input.trim() || pendingImage
-                  ? 'linear-gradient(135deg, #00BCD4, #0097A7)'
-                  : 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                boxShadow: input.trim() && !isLoading ? '0 4px 16px rgba(0,188,212,0.3)' : 'none',
-              }}
-            >
-              {isLoading
-                ? <Square className="h-3.5 w-3.5 text-red-400 fill-red-400" />
-                : <Send className="h-4 w-4 text-white" />}
-            </button>
+                )}
+              </div>
+            ) : (
+              <div className="max-w-3xl mx-auto py-6 space-y-6">
+                {messages.map((message, index) => (
+                  <MessageBubble
+                    key={index}
+                    message={message}
+                    index={index}
+                    copiedIndex={copiedIndex}
+                    speakingIndex={speakingIndex}
+                    onCopy={handleCopy}
+                    onSpeak={speakMessage}
+                  />
+                ))}
+                {isLoading && <TypingIndicator />}
+                <div ref={messagesEndRef} />
+              </div>
+            )}
           </div>
 
-          <p className="text-[10px] text-white/20 text-center mt-2">
-            HidroAlly can make mistakes. Always consult a healthcare professional.
-          </p>
+          {/* Centered Floating Composer Area */}
+          <div className="shrink-0 px-3 sm:px-6 pt-2 pb-4 bg-gradient-to-t from-[#090D1A] via-[#090D1A]/95 to-transparent">
+            <div className="max-w-3xl mx-auto space-y-2">
+              {/* Voice status banners */}
+              {isRecording && (
+                <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex gap-0.5 items-end h-4">
+                      {[1,2,3,4,5].map(i => (
+                        <div key={i} className={`w-0.5 bg-rose-400 rounded-full wave-bar-${i}`} />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold text-rose-200">Recording — tap stop when done</span>
+                  </div>
+                  <button
+                    onClick={stopVoiceChat}
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500 text-white text-xs font-semibold active:scale-95 record-pulse"
+                  >
+                    <Square className="h-3 w-3 fill-white" /> Stop
+                  </button>
+                </div>
+              )}
+
+              {isProcessingVoice && (
+                <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-500/15 border border-teal-500/35">
+                  <Loader2 className="h-3.5 w-3.5 text-teal-300 animate-spin" />
+                  <span className="text-xs font-semibold text-teal-200">Processing your voice...</span>
+                </div>
+              )}
+
+              {/* Pending image preview */}
+              {pendingImage && (
+                <div className="relative inline-block">
+                  <img
+                    src={pendingImage}
+                    alt="Pending"
+                    className="h-16 w-auto rounded-2xl object-cover border border-white/20"
+                  />
+                  <button
+                    onClick={() => setPendingImage(null)}
+                    aria-label="Remove attachment"
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 flex items-center justify-center shadow"
+                  >
+                    <X className="h-3 w-3 text-white" />
+                  </button>
+                </div>
+              )}
+
+              {/* Sleek Gemini/ChatGPT Rounded Composer Pill */}
+              <div
+                className={`flex items-end gap-1.5 sm:gap-2 p-2 rounded-[26px] bg-white/[0.06] border transition-colors backdrop-blur-xl shadow-xl shadow-black/25 ${
+                  isListening ? 'border-teal-400/60' : 'border-white/[0.12] focus-within:border-white/[0.24]'
+                }`}
+              >
+                {/* Attach image / PDF */}
+                <button
+                  onClick={() => imageInputRef.current?.click()}
+                  className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                  title="Attach image or PDF"
+                  aria-label="Attach image or PDF"
+                >
+                  <ImagePlus className="h-5 w-5" />
+                </button>
+                <input ref={imageInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleImageAttach} />
+
+                {/* Text input */}
+                <div className="flex-1 min-w-0 relative">
+                  {isListening && (
+                    <div className="flex items-center gap-1.5 px-1 pb-1">
+                      <div className="flex gap-0.5 items-end h-3">
+                        {[1,2,3,4,5].map(i => (
+                          <div key={i} className={`w-0.5 bg-teal-400 rounded-full wave-bar-${i}`} />
+                        ))}
+                      </div>
+                      <span className="text-[11px] text-teal-300 font-semibold">Listening...</span>
+                    </div>
+                  )}
+                  <textarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={e => setInput(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
+                    placeholder={isListening ? 'Speak now — words appear here...' : 'Ask HidroAlly anything...'}
+                    rows={1}
+                    className="w-full resize-none bg-transparent px-1.5 py-2.5 text-[14.5px] text-white placeholder-slate-400 outline-none"
+                    style={{ maxHeight: '140px', lineHeight: '1.45' }}
+                  />
+                </div>
+
+                {/* Dictation Mic */}
+                <button
+                  onClick={toggleVoice}
+                  className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                    isListening
+                      ? 'bg-teal-500/25 text-teal-300 record-pulse'
+                      : 'text-slate-400 hover:text-white hover:bg-white/10'
+                  }`}
+                  title={isListening ? 'Stop dictation' : 'Voice dictation'}
+                  aria-label={isListening ? 'Stop dictation' : 'Voice dictation'}
+                >
+                  {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+                </button>
+
+                {/* Voice Chat Mode — clean waveform icon (replaces upside-down triangle) */}
+                <button
+                  onClick={isRecording ? stopVoiceChat : startVoiceChat}
+                  disabled={isProcessingVoice}
+                  className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                    isRecording
+                      ? 'bg-rose-500/30 text-rose-300 record-pulse'
+                      : isProcessingVoice
+                      ? 'opacity-50 cursor-not-allowed text-teal-300'
+                      : 'text-slate-300 hover:text-white hover:bg-white/10'
+                  }`}
+                  title={isRecording ? 'Stop voice chat' : 'Start voice chat'}
+                  aria-label={isRecording ? 'Stop voice chat' : 'Start voice chat'}
+                >
+                  {isRecording
+                    ? <Square className="h-4 w-4 fill-current" />
+                    : isProcessingVoice
+                    ? <Loader2 className="h-5 w-5 animate-spin" />
+                    : <AudioLines className="h-5 w-5" />}
+                </button>
+
+                {/* Send / Stop */}
+                <button
+                  onClick={isLoading ? handleStop : () => handleSend()}
+                  disabled={!isLoading && !input.trim() && !pendingImage}
+                  aria-label={isLoading ? 'Stop generating' : 'Send message'}
+                  className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all disabled:opacity-35 ${
+                    isLoading
+                      ? 'bg-rose-500/25 text-rose-300 hover:bg-rose-500/35'
+                      : input.trim() || pendingImage
+                      ? 'bg-white text-slate-950 hover:bg-slate-100 shadow-md'
+                      : 'bg-white/10 text-slate-400'
+                  }`}
+                >
+                  {isLoading
+                    ? <Square className="h-4 w-4 fill-current" />
+                    : <ArrowUp className="h-5 w-5 stroke-[2.2]" />}
+                </button>
+              </div>
+
+
+              <p className="text-[10px] text-white/25 text-center pt-0.5">
+                HidroAlly can make mistakes. Always consult a healthcare professional.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </PageTransition>
